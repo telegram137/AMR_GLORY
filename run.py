@@ -6,23 +6,25 @@ import sys
 # Fix for the encrypted app expecting asyncio in globals/builtins
 builtins.asyncio = asyncio
 
-# The encrypted team coordinator registers an asyncio.Event in shared team
-# state and waits for it with asyncio.wait_for(peers_event.wait(), ...). Once
-# that event is set it is never cleared, so every loop iteration returns
-# immediately and burns 100% CPU. That starves aiohttp (Home/History APIs stop
-# responding) and prevents the coordinator from forming the squad and starting
-# matchmaking. Clear the event after a successful wake-up so the coordinator
-# waits normally for the next peer update.
+# The encrypted team engine stores asyncio.Events in shared team state and
+# waits for them with asyncio.wait_for(event.wait(), ...). Once those events
+# are set they are never cleared: the team coordinator (peers_event /
+# ready_event / confirmed_event) and _member_match_trigger (confirmed_event)
+# then return from every wait immediately. That busy-loop burns 100% CPU,
+# starves aiohttp (Home/History/API requests time out) and freezes the squad
+# rebuild after a match. Clear the event after a successful wake-up in those
+# two coroutines so they wait normally for the next update again.
 _orig_wait_for = asyncio.wait_for
+_WAKE_EVENT_CALLERS = {"_team_coordinator", "_member_match_trigger"}
 
 
-async def _amr_wait_for(aw, timeout):
+async def _amr_wait_for(aw, *args, **kwargs):
     event = None
     try:
         if (
             getattr(aw, "cr_code", None) is not None
             and aw.cr_code.co_name == "wait"
-            and sys._getframe(1).f_code.co_name == "_team_coordinator"
+            and sys._getframe(1).f_code.co_name in _WAKE_EVENT_CALLERS
         ):
             frame = getattr(aw, "cr_frame", None)
             candidate = frame.f_locals.get("self") if frame is not None else None
@@ -31,7 +33,7 @@ async def _amr_wait_for(aw, timeout):
     except Exception:
         event = None
 
-    result = await _orig_wait_for(aw, timeout)
+    result = await _orig_wait_for(aw, *args, **kwargs)
 
     if event is not None and result is True and event.is_set():
         event.clear()
