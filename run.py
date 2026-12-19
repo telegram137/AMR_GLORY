@@ -50,6 +50,13 @@ if __name__ == "__main__":
     os.chdir(BASE_DIR)
     sys.argv[0] = APP_PATH
 
+    # Install only the matchmaking logic ported from the supplied old
+    # next-level engine. app.py and br_engine.py stay byte-identical.
+    import br_engine
+    import amr_match_patch
+
+    amr_match_patch.install(br_engine)
+
     with open(APP_PATH, "rb") as f:
         source = f.read()
 
