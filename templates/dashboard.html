@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>AMR GLORY — Panel</title>
 <meta name="theme-color" content="#0d0b07">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AMR GLORY">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png?v=5">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=5">
@@ -2315,11 +2319,14 @@ window.addEventListener("appinstalled", () => {
     window.__amrInstallPrompt = null;
     const a = document.getElementById("apk-install-banner");
     if (a) {
-        a.classList.add("is-installed");
         const label = a.querySelector(".apk-action span");
-        if (label) label.innerText = "Installed";
+        if (label) label.innerText = "Check Home Screen";
     }
-    toast("AMR GLORY app installed on your home screen.", "success");
+    toast("Finishing install… check your Home Screen or All Apps.", "success");
+    setTimeout(() => {
+        const bg = document.getElementById("apk-help-bg");
+        if (bg && !bg.classList.contains("active") && !isAppStandalone()) openInstallHelp("postinstall");
+    }, 1200);
 });
 
 function isAppStandalone(){
@@ -2368,7 +2375,7 @@ async function copyInstallLink(){
     }
 }
 
-function renderInstallHelp(){
+function renderInstallHelp(mode){
     const env = detectInstallEnv();
     const title = document.getElementById("apk-help-title");
     const sub = document.getElementById("apk-help-sub");
@@ -2380,6 +2387,21 @@ function renderInstallHelp(){
     let steps = [];
     let noteHtml = "";
     let showOpen = false;
+
+    if (mode === "postinstall") {
+        if (title) title.innerText = "AMR GLORY is installing";
+        if (sub) sub.innerText = "Find it on your Home Screen or in All Apps";
+        if (note) note.innerHTML = "Some phones put newly installed apps in <b>All Apps</b> instead of the Home Screen.";
+        if (stepsEl) {
+            stepsEl.innerHTML = [
+                "Wait a few seconds for the installation to finish.",
+                "Swipe up on your Home Screen to open <b>All Apps</b> and look for <b>AMR GLORY</b>.",
+                "If it is in All Apps, touch and hold the icon and drag it to your Home Screen. Still missing? Open Chrome <b>⋮</b> → <b>Add to Home screen</b>."
+            ].map((html, i) => '<div class="apk-help-step"><span>' + (i + 1) + '</span><p>' + html + '</p></div>').join("");
+        }
+        if (openBtn) openBtn.classList.remove("show");
+        return;
+    }
 
     if (env.webview) {
         const appName = env.app || "this app";
@@ -2416,9 +2438,9 @@ function renderInstallHelp(){
         steps = [
             "Open this page in <b>Chrome</b> (or your main browser).",
             "Tap the <b>⋮</b> menu at the top right.",
-            "Tap <b>Install app</b> or <b>Add to Home screen</b> → <b>Install</b>."
+            "Tap <b>Install app</b> or <b>Add to Home screen</b> → <b>Install</b>. Wait a few seconds."
         ];
-        noteHtml = "If “Install app” is not visible, look for <b>Add to Home screen</b> in the same menu.";
+        noteHtml = "If the icon is not on your Home Screen, swipe up to open <b>All Apps</b> and find <b>AMR GLORY</b> — some phones place new apps there. Drag the icon to your Home Screen.";
     }
 
     if (title) title.innerText = titleText;
@@ -2460,8 +2482,8 @@ async function installAmrApp(e){
     }
 }
 
-function openInstallHelp(){
-    renderInstallHelp();
+function openInstallHelp(mode){
+    renderInstallHelp(mode);
     const bg = document.getElementById("apk-help-bg");
     if (bg) bg.classList.add("active");
 }

@@ -1,10 +1,10 @@
 /* AMR GLORY service worker — enables installable app / WebAPK on Android */
-const CACHE_NAME = "amr-glory-shell-v3";
+const CACHE_NAME = "amr-glory-shell-v4";
 const PRECACHE_URLS = [
   "/assets/manifest.webmanifest",
-  "/assets/icon-192.png?v=5",
-  "/assets/icon-512.png?v=5",
-  "/assets/icon-maskable-512.png?v=5",
+  "/assets/icon-192.png",
+  "/assets/icon-512.png",
+  "/assets/icon-maskable-512.png",
   "/assets/apple-touch-icon.png?v=5",
   "/assets/guild-emblem.png?v=5",
   "/assets/password-toggle.css",
