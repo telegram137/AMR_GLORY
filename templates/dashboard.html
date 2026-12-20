@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>AMR GLORY — Panel</title>
+<meta name="theme-color" content="#0d0b07">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 <style>
@@ -695,6 +698,44 @@ body{height:auto!important;min-height:100vh!important;max-height:none!important;
 #page-home,#page-coupons,#page-history,#page-account{overflow:visible}
 .card,.guild-card,.buy-banner,.clan-hero,.clan-map-wrap,.glory-chart-card,.squad-toolbar,.groups-head,.tx-row,.squad-bot{max-width:100%;min-width:0;box-sizing:border-box}
 .nav{background:#0d0e0b!important;z-index:300!important}
+/* Premium APK install banner */
+.apk-banner{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;max-width:100%;box-sizing:border-box;padding:12px 13px;margin-bottom:14px;border-radius:16px;overflow:hidden;text-decoration:none;color:inherit;background:linear-gradient(135deg,rgba(34,28,17,.96),rgba(14,12,8,.98) 55%,rgba(22,18,11,.98));border:1px solid rgba(229,214,166,.28);box-shadow:0 16px 38px rgba(0,0,0,.36),inset 0 1px rgba(255,248,221,.10),0 0 26px rgba(201,167,92,.08);-webkit-tap-highlight-color:transparent}
+.apk-banner:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 60% 120% at 0% 0%,rgba(217,189,126,.16),transparent 60%),radial-gradient(ellipse 50% 120% at 100% 100%,rgba(184,148,90,.10),transparent 65%)}
+.apk-banner:after{content:"";position:absolute;top:0;left:-80%;width:45%;height:100%;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,244,213,.10),transparent);transform:skewX(-20deg);animation:apkSheen 5.8s ease-in-out infinite}
+.apk-banner:hover{border-color:rgba(242,214,148,.55);box-shadow:0 18px 44px rgba(0,0,0,.42),inset 0 1px rgba(255,248,221,.14),0 0 30px rgba(201,167,92,.16)}
+.apk-banner:active{transform:scale(.992)}
+.apk-left{position:relative;z-index:1;display:flex;align-items:center;gap:11px;min-width:0;flex:1}
+.apk-logo{position:relative;width:44px;height:44px;flex:0 0 44px;border-radius:13px;background:#080706;border:1px solid rgba(255,241,203,.5);box-shadow:0 0 0 3px rgba(201,189,123,.08),0 0 20px rgba(201,167,92,.25);display:block}
+.apk-logo img{display:block;width:100%;height:100%;object-fit:cover;border-radius:12px}
+.apk-dl-badge{position:absolute;right:-5px;bottom:-5px;width:19px;height:19px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#fbecc6,#c8a66a);color:#1a1408;border:2px solid #14110b;font-size:8px;box-shadow:0 3px 10px rgba(0,0,0,.45)}
+.apk-text{display:flex;flex-direction:column;min-width:0}
+.apk-title{font-size:13px;font-weight:900;letter-spacing:.2px;color:#fff8ea;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.apk-sub{margin-top:3px;font-size:9.5px;font-weight:600;letter-spacing:.35px;color:#b9ad8c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.apk-action{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:5px;flex:0 0 auto;padding:9px 11px;border-radius:11px;background:linear-gradient(135deg,#fbecc6 0%,#dcc086 52%,#b99558 100%);color:#1a1408;font-size:10px;font-weight:900;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap;box-shadow:0 7px 18px rgba(184,148,90,.26),inset 0 1px rgba(255,255,255,.75)}
+.apk-action i{font-size:11px}
+.apk-banner.is-busy{pointer-events:none;opacity:.85}
+@keyframes apkSheen{0%,58%{left:-80%}80%,100%{left:140%}}
+@media(max-width:380px){.apk-banner{padding:11px 11px;gap:8px}.apk-logo{width:40px;height:40px;flex-basis:40px}.apk-title{font-size:12px}.apk-sub{font-size:8.8px;letter-spacing:.15px}.apk-action{padding:8px 9px;font-size:9px;gap:4px}}
+.apk-banner.is-installed{pointer-events:none;opacity:.78}
+.apk-banner.is-installed .apk-action{background:linear-gradient(135deg,#d8f3df,#8ed4a3)!important;color:#102315!important;box-shadow:0 7px 18px rgba(90,180,115,.22),inset 0 1px rgba(255,255,255,.75)!important}
+/* Install app help modal */
+.apk-help-bg{position:fixed;inset:0;z-index:9800;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(5,5,4,.76);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.apk-help-bg.active{display:flex}
+.apk-help-card{width:min(390px,100%);padding:22px 20px 18px;border-radius:22px;background:linear-gradient(155deg,#272116 0%,#14110b 55%,#0d0b08 100%);border:1px solid rgba(229,214,166,.28);box-shadow:0 28px 80px rgba(0,0,0,.62),inset 0 1px rgba(255,248,221,.10);animation:apkHelpIn .25s ease both}
+.apk-help-head{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.apk-help-ic{width:50px;height:50px;flex:0 0 50px;border-radius:14px;overflow:hidden;background:#080706;border:1px solid rgba(255,241,203,.5);box-shadow:0 0 20px rgba(201,167,92,.25)}
+.apk-help-ic img{display:block;width:100%;height:100%;object-fit:cover}
+.apk-help-title{font-size:16px;font-weight:900;color:#fff8ea;letter-spacing:.2px}
+.apk-help-sub{font-size:10px;font-weight:600;color:#b9ad8c;margin-top:3px;letter-spacing:.4px}
+.apk-help-steps{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+.apk-help-step{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(10,9,7,.55);border:1px solid rgba(229,214,166,.14)}
+.apk-help-step span{width:22px;height:22px;flex:0 0 22px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#fbecc6,#c8a66a);color:#1a1408;font-size:10px;font-weight:900}
+.apk-help-step p{font-size:11.5px;line-height:1.45;color:#d9cfb6;font-weight:500;margin:0}
+.apk-help-step b{color:#fff8ea;font-weight:800}
+.apk-help-note{font-size:10px;line-height:1.45;color:#a99d7d;text-align:center;margin-bottom:14px}
+.apk-help-ok{width:100%;min-height:44px;border-radius:12px!important;background:linear-gradient(135deg,#fbecc6 0%,#dcc086 52%,#b99558 100%)!important;color:#1a1408!important;border:1px solid rgba(255,245,214,.85)!important;font-size:12px;font-weight:900;letter-spacing:1px;text-transform:uppercase;cursor:pointer;box-shadow:0 10px 24px rgba(184,148,90,.24),inset 0 1px rgba(255,255,255,.75)!important}
+@keyframes apkHelpIn{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.apk-banner:after{animation:none!important}.apk-banner:active{transform:none}.apk-help-card{animation:none!important}}
 </style>
 <link rel="stylesheet" href="/assets/password-toggle.css">
 </head>
@@ -719,20 +760,42 @@ body{height:auto!important;min-height:100vh!important;max-height:none!important;
     <button class="danger" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i>Logout</button>
 </div>
 
+<div class="apk-help-bg" id="apk-help-bg" role="dialog" aria-modal="true" aria-labelledby="apk-help-title" onclick="if(event.target===this) closeInstallHelp()">
+    <div class="apk-help-card">
+        <div class="apk-help-head">
+            <div class="apk-help-ic"><img src="../assets/guild-emblem.jpg?v=4" alt=""></div>
+            <div>
+                <div class="apk-help-title" id="apk-help-title">Install AMR GLORY</div>
+                <div class="apk-help-sub">Add the app to your home screen</div>
+            </div>
+        </div>
+        <div class="apk-help-steps">
+            <div class="apk-help-step"><span>1</span><p>Open your browser menu <b>(⋮)</b> at the top right.</p></div>
+            <div class="apk-help-step"><span>2</span><p>Tap <b>Install app</b> or <b>Add to Home screen</b>.</p></div>
+            <div class="apk-help-step"><span>3</span><p>Tap <b>Install</b> — the AMR GLORY icon will appear on your home screen.</p></div>
+        </div>
+        <div class="apk-help-note">On iPhone / Safari: tap Share <i class="fa-solid fa-arrow-up-from-bracket"></i> → Add to Home Screen.</div>
+        <button class="apk-help-ok" type="button" onclick="closeInstallHelp()">Got it</button>
+    </div>
+</div>
+
 <div class="shell">
 
     <!-- HOME -->
     <div class="tab-page active" id="page-home">
-        <div class="buy-banner" onclick="openBuyCredits()">
-            <div class="bb-left">
-                <div class="bb-ic"><i class="fa-solid fa-cart-shopping"></i></div>
-                <div>
-                    <div class="bb-title">Buy Credits</div>
-                    <div class="bb-sub"><span><b>Basic</b> $1.00</span><span><b>Premium</b> $20.00</span></div>
-                </div>
-            </div>
-            <i class="fa-solid fa-chevron-down bb-arrow"></i>
-        </div>
+        <a class="apk-banner" id="apk-install-banner" href="#" role="button" onclick="installAmrApp(event)" aria-label="Install AMR GLORY app on your phone">
+            <span class="apk-left">
+                <span class="apk-logo">
+                    <img src="../assets/guild-emblem.jpg?v=4" alt="">
+                    <span class="apk-dl-badge"><i class="fa-solid fa-download"></i></span>
+                </span>
+                <span class="apk-text">
+                    <span class="apk-title">Install AMR GLORY App</span>
+                    <span class="apk-sub">Add to home screen · Works like an app</span>
+                </span>
+            </span>
+            <span class="apk-action"><i class="fa-brands fa-android"></i><span>Install App</span></span>
+        </a>
 
         <div class="card">
             <div class="card-head"><div class="card-ic"><i class="fa-solid fa-bolt"></i></div><div class="card-title">Launch New Guild</div></div>
@@ -2188,6 +2251,75 @@ document.addEventListener("click", e => {
 function openBuyCredits(){
     window.open("https://t.me/Itz_Jahid_X", "_blank");
 }
+
+// Install AMR GLORY as an app (PWA / WebAPK on Android)
+let deferredInstallPrompt = null;
+
+window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+});
+
+window.addEventListener("appinstalled", () => {
+    deferredInstallPrompt = null;
+    const a = document.getElementById("apk-install-banner");
+    if (a) {
+        a.classList.add("is-installed");
+        const label = a.querySelector(".apk-action span");
+        if (label) label.innerText = "Installed";
+    }
+    toast("AMR GLORY app installed on your home screen.", "success");
+});
+
+function isAppStandalone(){
+    return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+        window.navigator.standalone === true;
+}
+
+async function installAmrApp(e){
+    if (e) e.preventDefault();
+    if (isAppStandalone() || /AMRGloryApp/i.test(navigator.userAgent)) return;
+    if (!deferredInstallPrompt) {
+        openInstallHelp();
+        return;
+    }
+    const ev = deferredInstallPrompt;
+    deferredInstallPrompt = null;
+    try {
+        ev.prompt();
+        const choice = await ev.userChoice;
+        if (choice && choice.outcome === "accepted") {
+            toast("Installing AMR GLORY on your home screen…", "success");
+        } else {
+            toast("Install cancelled. Tap Install App anytime.", "info");
+        }
+    } catch (err) {
+        openInstallHelp();
+    }
+}
+
+function openInstallHelp(){
+    const bg = document.getElementById("apk-help-bg");
+    if (bg) bg.classList.add("active");
+}
+
+function closeInstallHelp(){
+    const bg = document.getElementById("apk-help-bg");
+    if (bg) bg.classList.remove("active");
+}
+
+(function initAmrInstall(){
+    const installed = /AMRGloryApp/i.test(navigator.userAgent) || isAppStandalone();
+    if (installed) {
+        const banner = document.getElementById("apk-install-banner");
+        if (banner) banner.style.display = "none";
+    }
+    if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+            navigator.serviceWorker.register("/sw.js").catch(() => {});
+        });
+    }
+})();
 
 // Notice system
 function contactTelegram(){

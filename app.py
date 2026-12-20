@@ -2392,6 +2392,30 @@ async def serve_admin(request):
     return aiohttp.web.Response(text="<h1>AMR GLORY ADMIN</h1><p>admin.html not found</p>", content_type="text/html")
 
 
+async def serve_manifest(request):
+    path = os.path.join(ASSETS_DIR, "manifest.webmanifest")
+    if os.path.exists(path):
+        with open(path, "r", encoding="utf-8") as f:
+            return aiohttp.web.Response(
+                text=f.read(),
+                content_type="application/manifest+json",
+                headers={"Cache-Control": "no-cache"},
+            )
+    raise aiohttp.web.HTTPNotFound(text="manifest not found")
+
+
+async def serve_sw(request):
+    path = os.path.join(ASSETS_DIR, "sw.js")
+    if os.path.exists(path):
+        with open(path, "r", encoding="utf-8") as f:
+            return aiohttp.web.Response(
+                text=f.read(),
+                content_type="application/javascript",
+                headers={"Cache-Control": "no-cache", "Service-Worker-Allowed": "/"},
+            )
+    raise aiohttp.web.HTTPNotFound(text="service worker not found")
+
+
 async def api_ping(request):
     return aiohttp.web.json_response({"pong": True, "app": "AMR BR RANK GLORY", "version": "OB56"})
 
@@ -3858,6 +3882,8 @@ def create_web_app() -> aiohttp.web.Application:
     app.router.add_get("/index", serve_index)
     app.router.add_get("/admin-panel", serve_admin)
     app.router.add_get("/admin-panel/", serve_admin)
+    app.router.add_get("/manifest.webmanifest", serve_manifest)
+    app.router.add_get("/sw.js", serve_sw)
 
     # Static assets
     if os.path.exists(ASSETS_DIR):
