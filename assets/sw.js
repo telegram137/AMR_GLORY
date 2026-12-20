@@ -1,5 +1,5 @@
 /* AMR GLORY service worker — enables installable app / WebAPK on Android */
-const CACHE_NAME = "amr-glory-shell-v4";
+const CACHE_NAME = "amr-glory-shell-v5";
 const PRECACHE_URLS = [
   "/assets/manifest.webmanifest",
   "/assets/icon-192.png",

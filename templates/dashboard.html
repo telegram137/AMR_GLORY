@@ -2391,12 +2391,12 @@ function renderInstallHelp(mode){
     if (mode === "postinstall") {
         if (title) title.innerText = "AMR GLORY is installing";
         if (sub) sub.innerText = "Find it on your Home Screen or in All Apps";
-        if (note) note.innerHTML = "Some phones put newly installed apps in <b>All Apps</b> instead of the Home Screen.";
+        if (note) note.innerHTML = "Still not showing after 30 seconds? Open Chrome <b>⋮</b> → <b>Add to Home screen</b> once — this creates a home screen shortcut even if your phone blocks the WebAPK installer.";
         if (stepsEl) {
             stepsEl.innerHTML = [
-                "Wait a few seconds for the installation to finish.",
-                "Swipe up on your Home Screen to open <b>All Apps</b> and look for <b>AMR GLORY</b>.",
-                "If it is in All Apps, touch and hold the icon and drag it to your Home Screen. Still missing? Open Chrome <b>⋮</b> → <b>Add to Home screen</b>."
+                "Wait 20–30 seconds for Chrome to finish installing (longer on slow mobile data).",
+                "Swipe up on your Home Screen to open <b>All Apps</b> and look for <b>AMR GLORY</b>. Also check Settings → Apps → See all apps.",
+                "If it is in All Apps, touch and hold the icon and drag it to your Home Screen. If it is nowhere, open Chrome <b>⋮</b> → <b>Add to Home screen</b> once more."
             ].map((html, i) => '<div class="apk-help-step"><span>' + (i + 1) + '</span><p>' + html + '</p></div>').join("");
         }
         if (openBtn) openBtn.classList.remove("show");
