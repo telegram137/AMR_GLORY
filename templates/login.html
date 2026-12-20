@@ -124,7 +124,28 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
   form .btn#submit-btn{min-height:52px;margin-top:10px}
   .foot{margin-top:19px;padding-top:14px;font-size:9px;letter-spacing:1.15px}
 }
+/* Full-page login / sign-up layout */
+html,body{width:100%;min-height:100%;overflow-x:hidden}
+body{
+  min-height:100vh;min-height:100svh;min-height:100dvh;
+  padding:0!important;
+  align-items:stretch!important;
+  justify-content:center!important;
+}
+.card{
+  width:100%!important;max-width:none!important;
+  min-height:100vh;min-height:100svh;min-height:100dvh;
+  border:0!important;border-radius:0!important;box-shadow:none!important;
+  animation:none!important;
+  display:flex;flex-direction:column;justify-content:center;
+  padding:max(28px,env(safe-area-inset-top)) max(18px,calc((100vw - 460px)/2)) max(28px,env(safe-area-inset-bottom))!important;
+}
+.foot{margin-top:24px}
+@media(max-width:600px){
+  .card{padding:max(24px,env(safe-area-inset-top)) 18px max(24px,env(safe-area-inset-bottom))!important}
+}
 </style>
+<link rel="stylesheet" href="/assets/password-toggle.css">
 </head>
 <body>
 <div class="card">
@@ -212,5 +233,6 @@ async function submitForm(e){
     }catch(ex){ err.innerText = "Network error"; }
 }
 </script>
+<script src="/assets/password-toggle.js"></script>
 </body>
 </html>

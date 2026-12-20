@@ -283,6 +283,7 @@ button.adm-sm.danger{background:rgba(248,113,113,.1)!important;border-color:rgba
   *{transition-duration:.1s!important}
 }
 </style>
+<link rel="stylesheet" href="/assets/password-toggle.css">
 </head>
 <body>
 
@@ -295,7 +296,6 @@ button.adm-sm.danger{background:rgba(248,113,113,.1)!important;border-color:rgba
         <form onsubmit="submitPw(event)">
             <div class="lg-field"><i class="fa-solid fa-lock"></i>
                 <input id="pw" type="password" placeholder="ADMIN PASSWORD" autocomplete="current-password" required aria-label="Admin password">
-                <button class="password-toggle" id="pw-toggle" type="button" aria-label="Show password" aria-pressed="false"><i class="fa-solid fa-eye"></i></button>
             </div>
             <div id="lg-err" class="lg-err" role="alert" aria-live="polite"></div>
             <button class="lg-btn" id="admin-login-btn" type="submit"><i class="fa-solid fa-unlock"></i> Unlock Admin</button>
@@ -436,7 +436,7 @@ button.adm-sm.danger{background:rgba(248,113,113,.1)!important;border-color:rgba
         <div id="create-user-box" style="display:none;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.02)">
             <div class="eng-grid" style="grid-template-columns:1fr 1fr 110px auto;align-items:end">
                 <div class="field" style="margin:0"><label>Username</label><input id="nu-name" type="text" placeholder="username"></div>
-                <div class="field" style="margin:0"><label>Password (≥4)</label><input id="nu-pw" type="text" placeholder="password"></div>
+                <div class="field" style="margin:0"><label>Password (≥4)</label><input id="nu-pw" type="password" placeholder="password"></div>
                 <div class="field" style="margin:0"><label>Credits</label><input id="nu-cr" type="number" min="0" value="4"></div>
                 <button class="btn btn-gold" type="button" onclick="admCreateUser()" style="height:42px"><i class="fa-solid fa-check"></i> Create</button>
             </div>
@@ -462,7 +462,7 @@ button.adm-sm.danger{background:rgba(248,113,113,.1)!important;border-color:rgba
             </div>
         </div>
         <div style="font-size:12.5px;line-height:1.5;color:#b8bdb2;margin-bottom:14px" id="adm-pop-msg"></div>
-        <input id="adm-pop-input" type="text" style="display:none;width:100%;height:40px;padding:0 12px;border-radius:10px;background:rgba(10,11,9,.75);border:1px solid rgba(255,255,255,.14);color:#fffbf4;margin-bottom:14px;outline:none">
+        <input id="adm-pop-input" type="password" style="display:none;width:100%;height:40px;padding:0 12px;border-radius:10px;background:rgba(10,11,9,.75);border:1px solid rgba(255,255,255,.14);color:#fffbf4;margin-bottom:14px;outline:none">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">
             <button type="button" id="adm-pop-no" style="height:38px;border-radius:10px;font-size:12px;font-weight:750">Cancel</button>
             <button type="button" id="adm-pop-yes" class="btn-danger" style="height:38px;border-radius:10px;font-size:12px;font-weight:750;background:linear-gradient(135deg,#ef4444,#b91c1c)!important;color:#fff!important;border:0!important">Confirm</button>
@@ -698,6 +698,8 @@ function adminConfirm(title, message, withInput=false, placeholder="", okLabel="
     document.getElementById("adm-pop-tt").innerText = title || "Confirm";
     document.getElementById("adm-pop-msg").innerText = message || "";
     inp.style.display = withInput ? "block" : "none";
+    var inpWrap = inp.closest(".pw-wrap") || inp;
+    inpWrap.style.display = withInput ? "block" : "none";
     inp.value = "";
     inp.placeholder = placeholder || "";
     yesBtn.innerText = okLabel;
@@ -930,10 +932,7 @@ async function logout(){
 }
 
 checkSession();
-document.getElementById("pw-toggle").addEventListener("click",()=>{
-    const password=document.getElementById("pw"),button=document.getElementById("pw-toggle"),visible=password.type==="password";
-    password.type=visible?"text":"password";button.setAttribute("aria-pressed",String(visible));button.setAttribute("aria-label",visible?"Hide password":"Show password");button.innerHTML=visible?'<i class="fa-solid fa-eye-slash"></i>':'<i class="fa-solid fa-eye"></i>';
-});
 </script>
+<script src="/assets/password-toggle.js"></script>
 </body>
 </html>

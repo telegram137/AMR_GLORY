@@ -139,6 +139,7 @@ button,input,a{font:inherit}button{cursor:pointer}
 @media(max-width:768px){body{background-attachment:scroll}.stat::after,.live-pill i{animation:none}.overlay{backdrop-filter:none}}
 @media(max-width:540px){.wrap{padding:14px 12px 44px}.gi-nums{grid-template-columns:repeat(2,1fr)}.chart-kpis{grid-template-columns:1fr}.cbar-row{grid-template-columns:72px 1fr 68px}.log{grid-template-columns:50px 1fr;font-size:10.5px}}
 </style>
+<link rel="stylesheet" href="/assets/password-toggle.css">
 </head>
 <body>
 <div class="wrap">
@@ -618,5 +619,6 @@ load();
 setInterval(()=>{ if(document.visibilityState === "visible") load(); }, 2500);
 document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState === "visible") load(); });
 </script>
+<script src="/assets/password-toggle.js"></script>
 </body>
 </html>
