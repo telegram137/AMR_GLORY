@@ -13,8 +13,8 @@
     --red:#ff647c;--text:#eaf3ff;--dim:#9db0c5;--muted:#70859d;
 }
 *{box-sizing:border-box;margin:0;padding:0;font-family:Inter,sans-serif;-webkit-tap-highlight-color:transparent}
-html,body{min-height:100vh;background:radial-gradient(ellipse at 12% 0%,rgba(49,169,239,.16),transparent 36%),radial-gradient(ellipse at 90% 18%,rgba(56,217,197,.10),transparent 32%),var(--bg);color:var(--text);overflow-x:hidden}
-body{padding-bottom:90px}
+html,body{min-height:100vh;background:radial-gradient(ellipse at 12% 0%,rgba(49,169,239,.16),transparent 36%),radial-gradient(ellipse at 90% 18%,rgba(56,217,197,.10),transparent 32%),var(--bg);color:var(--text);overflow-x:hidden;overflow-y:auto}
+body{padding-bottom:0}
 
 /* Topbar */
 .topbar{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;background:rgba(7,17,31,.88);border-bottom:1px solid var(--line);backdrop-filter:blur(18px)}
@@ -671,8 +671,8 @@ button.dtl-btn.accent{background:rgba(226,192,109,.12)!important;border-color:rg
   button.gc-pill-btn.del-ic{width:100%!important;grid-column:1/-1}
 }
 @media(max-width:768px){
-  html,body{background-attachment:scroll!important;background-size:auto!important;animation:none!important;overscroll-behavior-y:contain}
-  body{touch-action:pan-y;-webkit-overflow-scrolling:touch}
+  html,body{background-attachment:scroll!important;background-size:auto!important;animation:none!important;overscroll-behavior-y:auto}
+  body{touch-action:auto;-webkit-overflow-scrolling:touch}
   button,input[type="button"],input[type="submit"],.topbar,.nav,.card:not(.guild-card),.guild-card,.clan-hero,.clan-map-wrap,.glory-chart-card,.squad-toolbar,.buy-banner,.modal,.notice-modal,.launch-modal-box,.gc-bot-tile,.jxe-pop-card,.jxe-pop-bg,.modal-bg,.notice-modal-bg,.premium-load,.avatar-menu,.toast{
     -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
   }
@@ -687,6 +687,14 @@ button.dtl-btn.accent{background:rgba(226,192,109,.12)!important;border-color:rg
   .guild-card,.card,.clan-hero,.clan-map-wrap,.glory-chart-card{contain:layout style}
   *{transition-duration:.1s!important}
 }
+/* Dashboard scroll + fixed bottom-nav clearance */
+html{height:auto!important;min-height:100%!important;overflow-x:hidden!important;overflow-y:auto!important}
+body{height:auto!important;min-height:100vh!important;max-height:none!important;overflow-x:hidden!important;overflow-y:auto!important;padding-bottom:0!important;touch-action:auto!important;overscroll-behavior-y:auto!important}
+.shell{padding-bottom:calc(120px + env(safe-area-inset-bottom))!important;box-sizing:border-box}
+.tab-page{padding-bottom:16px;overflow:visible}
+#page-home,#page-coupons,#page-history,#page-account{overflow:visible}
+.card,.guild-card,.buy-banner,.clan-hero,.clan-map-wrap,.glory-chart-card,.squad-toolbar,.groups-head,.tx-row,.squad-bot{max-width:100%;min-width:0;box-sizing:border-box}
+.nav{background:#0d0e0b!important;z-index:300!important}
 </style>
 </head>
 <body>
