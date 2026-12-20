@@ -10,6 +10,17 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=5">
 <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png?v=5">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=5">
+<script>
+window.__amrInstallPrompt = null;
+window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    window.__amrInstallPrompt = e;
+    try { window.dispatchEvent(new Event("amr-install-ready")); } catch (_) {}
+});
+if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(function () {});
+}
+</script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 <style>
@@ -736,7 +747,13 @@ body{height:auto!important;min-height:100vh!important;max-height:none!important;
 .apk-help-step p{font-size:11.5px;line-height:1.45;color:#d9cfb6;font-weight:500;margin:0}
 .apk-help-step b{color:#fff8ea;font-weight:800}
 .apk-help-note{font-size:10px;line-height:1.45;color:#a99d7d;text-align:center;margin-bottom:14px}
-.apk-help-ok{width:100%;min-height:44px;border-radius:12px!important;background:linear-gradient(135deg,#fbecc6 0%,#dcc086 52%,#b99558 100%)!important;color:#1a1408!important;border:1px solid rgba(255,245,214,.85)!important;font-size:12px;font-weight:900;letter-spacing:1px;text-transform:uppercase;cursor:pointer;box-shadow:0 10px 24px rgba(184,148,90,.24),inset 0 1px rgba(255,255,255,.75)!important}
+.apk-help-open{width:100%;min-height:44px;margin-bottom:9px;border-radius:12px!important;display:none;align-items:center;justify-content:center;gap:7px;cursor:pointer;background:linear-gradient(135deg,#fbecc6 0%,#dcc086 52%,#b99558 100%)!important;color:#1a1408!important;border:1px solid rgba(255,245,214,.85)!important;font-size:12px;font-weight:900;letter-spacing:.6px;text-transform:uppercase;box-shadow:0 10px 24px rgba(184,148,90,.24),inset 0 1px rgba(255,255,255,.75)!important}
+.apk-help-open.show{display:flex}
+.apk-help-actions{display:flex;gap:9px;align-items:stretch}
+.apk-help-ok{flex:1;min-height:44px;border-radius:12px!important;background:linear-gradient(135deg,#fbecc6 0%,#dcc086 52%,#b99558 100%)!important;color:#1a1408!important;border:1px solid rgba(255,245,214,.85)!important;font-size:12px;font-weight:900;letter-spacing:1px;text-transform:uppercase;cursor:pointer;box-shadow:0 10px 24px rgba(184,148,90,.24),inset 0 1px rgba(255,255,255,.75)!important}
+.apk-help-copy{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 14px;min-height:44px;border-radius:12px!important;background:rgba(229,214,166,.09)!important;color:#f3eddc!important;border:1px solid rgba(229,214,166,.32)!important;font-size:11px;font-weight:800;letter-spacing:.4px;cursor:pointer;box-shadow:none!important;text-transform:none}
+.apk-help-copy:active,.apk-help-open:active{transform:scale(.985)}
+@media(max-width:360px){.apk-help-copy span{display:none}.apk-help-copy{padding:0 13px}}
 @keyframes apkHelpIn{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.apk-banner:after{animation:none!important}.apk-banner:active{transform:none}.apk-help-card{animation:none!important}}
 /* AMR GOLORY emblem: complete logo + text clearly visible at every size */
@@ -790,16 +807,20 @@ body{height:auto!important;min-height:100vh!important;max-height:none!important;
             <div class="apk-help-ic"><img src="../assets/guild-emblem.png?v=5" alt=""></div>
             <div>
                 <div class="apk-help-title" id="apk-help-title">Install AMR GLORY</div>
-                <div class="apk-help-sub">Add the app to your home screen</div>
+                <div class="apk-help-sub" id="apk-help-sub">Add the app to your home screen</div>
             </div>
         </div>
-        <div class="apk-help-steps">
-            <div class="apk-help-step"><span>1</span><p>Open your browser menu <b>(⋮)</b> at the top right.</p></div>
-            <div class="apk-help-step"><span>2</span><p>Tap <b>Install app</b> or <b>Add to Home screen</b>.</p></div>
-            <div class="apk-help-step"><span>3</span><p>Tap <b>Install</b> — the AMR GLORY icon will appear on your home screen.</p></div>
+        <div class="apk-help-steps" id="apk-help-steps">
+            <div class="apk-help-step"><span>1</span><p>Open this page in <b>Chrome</b> (or your main browser).</p></div>
+            <div class="apk-help-step"><span>2</span><p>Tap the <b>⋮</b> menu at the top right.</p></div>
+            <div class="apk-help-step"><span>3</span><p>Tap <b>Install app</b> or <b>Add to Home screen</b>.</p></div>
         </div>
-        <div class="apk-help-note">On iPhone / Safari: tap Share <i class="fa-solid fa-arrow-up-from-bracket"></i> → Add to Home Screen.</div>
-        <button class="apk-help-ok" type="button" onclick="closeInstallHelp()">Got it</button>
+        <div class="apk-help-note" id="apk-help-note">If “Install app” is not visible, look for <b>Add to Home screen</b> in the same menu.</div>
+        <button class="apk-help-open" id="apk-help-open" type="button"><i class="fa-solid fa-arrow-up-right-from-square"></i><span>Open in Chrome</span></button>
+        <div class="apk-help-actions">
+            <button class="apk-help-copy" id="apk-help-copy" type="button" onclick="copyInstallLink()"><i class="fa-regular fa-copy"></i><span>Copy Link</span></button>
+            <button class="apk-help-ok" type="button" onclick="closeInstallHelp()">Got it</button>
+        </div>
     </div>
 </div>
 
@@ -2277,15 +2298,21 @@ function openBuyCredits(){
 }
 
 // Install AMR GLORY as an app (PWA / WebAPK on Android)
-let deferredInstallPrompt = null;
+let deferredInstallPrompt = window.__amrInstallPrompt || null;
+
+window.addEventListener("amr-install-ready", () => {
+    if (window.__amrInstallPrompt) deferredInstallPrompt = window.__amrInstallPrompt;
+});
 
 window.addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault();
+    window.__amrInstallPrompt = e;
     deferredInstallPrompt = e;
 });
 
 window.addEventListener("appinstalled", () => {
     deferredInstallPrompt = null;
+    window.__amrInstallPrompt = null;
     const a = document.getElementById("apk-install-banner");
     if (a) {
         a.classList.add("is-installed");
@@ -2300,15 +2327,126 @@ function isAppStandalone(){
         window.navigator.standalone === true;
 }
 
+function detectInstallEnv(){
+    const ua = navigator.userAgent || "";
+    const ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const android = /Android/i.test(ua);
+    let app = null;
+    if (/Telegram/i.test(ua)) app = "Telegram";
+    else if (/WhatsApp/i.test(ua)) app = "WhatsApp";
+    else if (/Instagram/i.test(ua)) app = "Instagram";
+    else if (/FBAN|FBAV|FB_IAB|Messenger/i.test(ua)) app = "Facebook";
+    else if (/Line\//i.test(ua)) app = "LINE";
+    else if (/MicroMessenger/i.test(ua)) app = "WeChat";
+    else if (/Snapchat/i.test(ua)) app = "Snapchat";
+    else if (android && /; wv\)/.test(ua)) app = "this app";
+    return { ua, ios, android, webview: !!app, app };
+}
+
+function chromeIntentUrl(){
+    const url = location.origin + "/dashboard";
+    const rest = url.replace(/^https?:\/\//, "");
+    return "intent://" + rest + "#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=" + encodeURIComponent(url) + ";end";
+}
+
+async function copyInstallLink(){
+    const url = location.origin + "/dashboard";
+    try {
+        await navigator.clipboard.writeText(url);
+        toast("Link copied — open it in Chrome / Safari", "success");
+    } catch (err) {
+        try {
+            const ta = document.createElement("textarea");
+            ta.value = url; ta.setAttribute("readonly", "");
+            ta.style.position = "fixed"; ta.style.opacity = "0";
+            document.body.appendChild(ta); ta.select();
+            document.execCommand("copy"); ta.remove();
+            toast("Link copied — open it in Chrome / Safari", "success");
+        } catch (_) {
+            window.prompt("Copy this link and open it in Chrome / Safari:", url);
+        }
+    }
+}
+
+function renderInstallHelp(){
+    const env = detectInstallEnv();
+    const title = document.getElementById("apk-help-title");
+    const sub = document.getElementById("apk-help-sub");
+    const stepsEl = document.getElementById("apk-help-steps");
+    const note = document.getElementById("apk-help-note");
+    const openBtn = document.getElementById("apk-help-open");
+    let titleText = "Install AMR GLORY";
+    let subText = "Add the app to your home screen";
+    let steps = [];
+    let noteHtml = "";
+    let showOpen = false;
+
+    if (env.webview) {
+        const appName = env.app || "this app";
+        if (env.ios) {
+            titleText = "Open in Safari to install";
+            subText = "You are inside " + appName + "'s in-app browser";
+            steps = [
+                "Tap the <b>Share</b> or <b>…</b> button in " + appName + ".",
+                "Choose <b>Open in Safari</b> (or <b>Open in browser</b>).",
+                "In Safari tap <b>Share</b> <i class=\"fa-solid fa-arrow-up-from-bracket\"></i> → <b>Add to Home Screen</b> → <b>Add</b>."
+            ];
+            noteHtml = "Apps can only be added to the iPhone home screen from Safari.";
+        } else {
+            titleText = "Open in Chrome to install";
+            subText = "You are inside " + appName + "'s in-app browser";
+            steps = [
+                "Tap the <b>⋮</b> or <b>…</b> menu in " + appName + ".",
+                "Choose <b>Open in Chrome</b> (or <b>Open in browser</b>).",
+                "In Chrome tap <b>⋮</b> → <b>Install app</b> or <b>Add to Home screen</b>."
+            ];
+            noteHtml = "In-app browsers cannot install apps. Open the page in Chrome or your main browser first.";
+            showOpen = env.android;
+        }
+    } else if (env.ios) {
+        titleText = "Install on iPhone";
+        subText = "Safari → Add to Home Screen";
+        steps = [
+            "Open this page in <b>Safari</b>.",
+            "Tap the <b>Share</b> button <i class=\"fa-solid fa-arrow-up-from-bracket\"></i> at the bottom.",
+            "Scroll down, tap <b>Add to Home Screen</b>, then tap <b>Add</b>."
+        ];
+        noteHtml = "The AMR GLORY icon will appear on your home screen like an app.";
+    } else {
+        steps = [
+            "Open this page in <b>Chrome</b> (or your main browser).",
+            "Tap the <b>⋮</b> menu at the top right.",
+            "Tap <b>Install app</b> or <b>Add to Home screen</b> → <b>Install</b>."
+        ];
+        noteHtml = "If “Install app” is not visible, look for <b>Add to Home screen</b> in the same menu.";
+    }
+
+    if (title) title.innerText = titleText;
+    if (sub) sub.innerText = subText;
+    if (note) note.innerHTML = noteHtml;
+    if (stepsEl) {
+        stepsEl.innerHTML = steps.map((html, i) =>
+            '<div class="apk-help-step"><span>' + (i + 1) + '</span><p>' + html + '</p></div>'
+        ).join("");
+    }
+    if (openBtn) openBtn.classList.toggle("show", showOpen);
+}
+
 async function installAmrApp(e){
     if (e) e.preventDefault();
     if (isAppStandalone() || /AMRGloryApp/i.test(navigator.userAgent)) return;
-    if (!deferredInstallPrompt) {
+    const env = detectInstallEnv();
+    if (env.webview) {
         openInstallHelp();
         return;
     }
-    const ev = deferredInstallPrompt;
+    const ev = deferredInstallPrompt || window.__amrInstallPrompt;
+    if (!ev) {
+        openInstallHelp();
+        return;
+    }
     deferredInstallPrompt = null;
+    window.__amrInstallPrompt = null;
     try {
         ev.prompt();
         const choice = await ev.userChoice;
@@ -2323,6 +2461,7 @@ async function installAmrApp(e){
 }
 
 function openInstallHelp(){
+    renderInstallHelp();
     const bg = document.getElementById("apk-help-bg");
     if (bg) bg.classList.add("active");
 }
@@ -2338,10 +2477,9 @@ function closeInstallHelp(){
         const banner = document.getElementById("apk-install-banner");
         if (banner) banner.style.display = "none";
     }
-    if ("serviceWorker" in navigator) {
-        window.addEventListener("load", () => {
-            navigator.serviceWorker.register("/sw.js").catch(() => {});
-        });
+    const openBtn = document.getElementById("apk-help-open");
+    if (openBtn) {
+        openBtn.addEventListener("click", () => { location.href = chromeIntentUrl(); });
     }
 })();
 
