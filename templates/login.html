@@ -124,61 +124,200 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
   form .btn#submit-btn{min-height:52px;margin-top:10px}
   .foot{margin-top:19px;padding-top:14px;font-size:9px;letter-spacing:1.15px}
 }
-/* Full-page login / sign-up layout */
+/* Premium full-page login / sign-up — Royal Crest Hero */
 html,body{width:100%;min-height:100%;overflow-x:hidden}
 body{
   min-height:100vh;min-height:100svh;min-height:100dvh;
   padding:0!important;
   align-items:stretch!important;
   justify-content:center!important;
+  background:
+    radial-gradient(ellipse 85% 42% at 50% 8%,rgba(201,164,88,.20),transparent 68%),
+    radial-gradient(ellipse 70% 36% at 50% 100%,rgba(138,123,82,.11),transparent 70%),
+    radial-gradient(ellipse 55% 30% at 84% 30%,rgba(99,88,58,.10),transparent 72%),
+    linear-gradient(165deg,#0d0b07 0%,#13110b 48%,#090806 100%)!important;
+  background-attachment:fixed!important;
+  animation:none!important;
+}
+body:before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+  opacity:.045;mix-blend-mode:overlay;animation:none;
+}
+body:after{
+  content:"";position:fixed;left:0;right:0;top:0;height:42vh;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse 60% 100% at 50% 0%,rgba(224,191,116,.12),transparent 70%);
 }
 .card{
+  position:relative;z-index:1;
   width:100%!important;max-width:none!important;
   min-height:100vh;min-height:100svh;min-height:100dvh;
   border:0!important;border-radius:0!important;box-shadow:none!important;
+  background:transparent!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
   animation:none!important;
-  display:flex;flex-direction:column;justify-content:center;
-  padding:max(28px,env(safe-area-inset-top)) max(18px,calc((100vw - 460px)/2)) max(28px,env(safe-area-inset-bottom))!important;
+  display:grid!important;
+  grid-template-rows:auto 1fr auto;
+  justify-items:center;
+  align-items:center;
+  padding:max(22px,env(safe-area-inset-top)) 18px max(20px,env(safe-area-inset-bottom))!important;
 }
-.foot{margin-top:24px}
+.auth-hero{
+  position:relative;width:100%;max-width:440px;
+  display:flex;justify-content:center;
+  padding-top:clamp(16px,5vh,54px);
+}
+.auth-hero:before{
+  content:"";position:absolute;left:50%;top:50%;width:min(92vw,420px);aspect-ratio:1;
+  transform:translate(-50%,-50%);pointer-events:none;
+  background:radial-gradient(circle,rgba(214,176,96,.20) 0%,rgba(214,176,96,.07) 36%,transparent 68%);
+  filter:blur(6px);animation:auraPulse 7s ease-in-out infinite;
+}
+.auth-hero .logo-row{
+  position:relative;z-index:1;
+  display:flex;flex-direction:column;align-items:center;text-align:center;
+  gap:15px;margin:0;
+}
+.auth-hero .logo-box{
+  width:112px!important;height:112px!important;flex:0 0 112px!important;
+  border-radius:28px!important;
+  background:#0a0907!important;
+  border:1px solid rgba(255,241,203,.55)!important;
+  box-shadow:
+    0 0 0 1px rgba(201,189,123,.22),
+    0 0 0 9px rgba(201,189,123,.055),
+    0 0 0 10px rgba(201,189,123,.16),
+    0 18px 48px rgba(0,0,0,.62),
+    0 0 56px rgba(201,167,92,.32)!important;
+  animation:crestFloat 5.5s ease-in-out infinite;
+}
+.auth-hero .logo-box img{
+  width:100%;height:100%;object-fit:cover;object-position:center 48%;
+  padding:0!important;background:#080706;transform:scale(1.02)!important;
+}
+.auth-hero .brand-name{
+  font-family:Orbitron,Inter,sans-serif;
+  font-size:clamp(25px,7vw,32px)!important;
+  font-weight:900;letter-spacing:clamp(2px,1.2vw,4px)!important;
+  color:#fff8ea!important;
+  text-shadow:0 0 28px rgba(216,177,97,.30),0 2px 10px rgba(0,0,0,.55);
+  line-height:1.1;
+}
+.auth-hero .brand-sub{
+  margin-top:7px;color:#c8bd9e!important;
+  font-size:10px!important;letter-spacing:3.2px!important;font-weight:700;
+}
+.auth-hero .brand-sub:after{
+  content:"";display:block;width:58px;height:1px;margin:13px auto 0;
+  background:linear-gradient(90deg,transparent,rgba(216,190,128,.65),transparent);
+}
+.auth-form{
+  position:relative;width:100%;max-width:440px;margin:0 auto;
+  padding:20px 16px 18px;border-radius:24px;
+  background:linear-gradient(155deg,rgba(43,37,25,.80) 0%,rgba(20,17,11,.90) 55%,rgba(13,11,8,.94) 100%);
+  border:1px solid rgba(229,214,166,.22);
+  box-shadow:
+    0 26px 68px rgba(0,0,0,.52),
+    inset 0 1px rgba(255,248,221,.10),
+    0 0 36px rgba(201,167,92,.07);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+}
+.auth-form:before{
+  content:"";position:absolute;left:16%;right:16%;top:-1px;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(242,214,148,.75),transparent);
+  pointer-events:none;
+}
+.auth-form .tabs{margin-bottom:16px}
+.card form{width:100%}
+.foot{
+  position:relative;width:100%;max-width:440px;margin:0 auto!important;
+  padding:16px 0 0!important;
+  border-top:0!important;
+  text-align:center;color:#b9ad8c!important;
+  font-size:9px!important;letter-spacing:2.2px!important;
+  text-transform:uppercase;font-weight:700;
+}
+.foot:before{
+  content:"◆";position:absolute;left:0;right:0;top:-5px;
+  font-size:7px;line-height:1;color:rgba(214,184,116,.8);
+  text-align:center;
+}
+.foot:after{
+  content:"";position:absolute;left:6%;right:6%;top:0;height:1px;z-index:-1;
+  background:linear-gradient(90deg,transparent,rgba(216,190,128,.38),transparent);
+}
+.auth-form .tabs{background:rgba(10,9,7,.82)!important;border:1px solid rgba(229,214,166,.24)!important;box-shadow:inset 0 1px 6px rgba(0,0,0,.55)!important}
+.auth-form .tabs .tab{background:rgba(86,74,48,.20)!important;border-color:rgba(229,214,166,.22)!important;color:#d9cfb6!important}
+.auth-form .tabs .tab.active{background:linear-gradient(135deg,#fbecc6 0%,#d9bd7e 55%,#b8945a 100%)!important;border-color:rgba(255,245,214,.85)!important;color:#1a1408!important;box-shadow:0 5px 18px rgba(184,148,90,.28),inset 0 1px rgba(255,255,255,.75)!important}
+.card .field input{background:rgba(10,9,7,.76)!important;border-color:rgba(229,214,166,.20)!important}
+.card .field input:focus{border-color:#d9bd7e!important;box-shadow:0 0 0 3px rgba(217,189,126,.16),0 0 18px rgba(217,189,126,.10)!important}
+.card .field i{color:#b9ad8c!important}
+form .btn#submit-btn{
+  position:relative;overflow:hidden;
+  background:linear-gradient(135deg,#fbecc6 0%,#dcc086 50%,#b99558 100%)!important;
+  color:#1a1408!important;border:1px solid rgba(255,245,214,.85)!important;
+  box-shadow:0 12px 30px rgba(184,148,90,.26),inset 0 1px rgba(255,255,255,.8)!important;
+}
+form .btn#submit-btn:hover{background:linear-gradient(135deg,#fff3d6 0%,#e8cf99 50%,#c8a66a 100%)!important;box-shadow:0 15px 36px rgba(184,148,90,.34),inset 0 1px rgba(255,255,255,.9)!important}
+form .btn#submit-btn:after{
+  content:"";position:absolute;top:0;left:-70%;width:45%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);
+  transform:skewX(-20deg);animation:btnSheen 5.5s ease-in-out infinite;pointer-events:none;
+}
+@keyframes crestFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes auraPulse{0%,100%{opacity:.72;transform:translate(-50%,-50%) scale(.97)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.04)}}
+@keyframes btnSheen{0%,58%{left:-70%}78%,100%{left:130%}}
+@media(prefers-reduced-motion:reduce){
+  .auth-hero .logo-box,.auth-hero:before,form .btn#submit-btn:after{animation:none!important}
+}
 @media(max-width:600px){
-  .card{padding:max(24px,env(safe-area-inset-top)) 18px max(24px,env(safe-area-inset-bottom))!important}
+  .card{padding:max(18px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))!important}
+  .auth-hero{padding-top:clamp(14px,4.5vh,44px)}
+  .auth-hero .logo-box{width:100px!important;height:100px!important;flex-basis:100px!important;border-radius:25px!important}
+  .auth-form{padding:16px 14px 15px;border-radius:22px}
+  .auth-form .tabs{margin-bottom:14px}
+  .foot{padding-top:14px!important;letter-spacing:1.7px!important}
+  .auth-hero .brand-sub{letter-spacing:2.6px!important}
 }
 </style>
 <link rel="stylesheet" href="/assets/password-toggle.css">
 </head>
 <body>
 <div class="card">
-    <div class="logo-row">
-        <div class="logo-box"><img src="../assets/guild-emblem.jpg?v=4" alt=""></div>
-        <div>
-            <div class="brand-name">AMR GLORY</div>
-            <div class="brand-sub">Bot Control Panel</div>
+    <header class="auth-hero">
+        <div class="logo-row">
+            <div class="logo-box"><img src="../assets/guild-emblem.jpg?v=4" alt=""></div>
+            <div>
+                <div class="brand-name">AMR GLORY</div>
+                <div class="brand-sub">Bot Control Panel</div>
+            </div>
         </div>
-    </div>
+    </header>
 
-    <div class="tabs">
-        <button class="tab active" onclick="switchTab('login',this)">Login</button>
-        <button class="tab" onclick="switchTab('register',this)">Sign Up</button>
-    </div>
+    <main class="auth-form">
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('login',this)">Login</button>
+            <button class="tab" onclick="switchTab('register',this)">Sign Up</button>
+        </div>
 
-    <form onsubmit="submitForm(event)">
-        <div class="field"><i class="fa-solid fa-user"></i>
-            <input id="username" type="text" placeholder="Username" autocomplete="off" required>
-        </div>
-        <div class="field"><i class="fa-solid fa-lock"></i>
-            <input id="password" type="password" placeholder="Password" autocomplete="off" required>
-        </div>
-        <div class="field" id="confirm-field"><i class="fa-solid fa-lock"></i>
-            <input id="confirm" type="password" placeholder="Confirm Password" autocomplete="off">
-        </div>
-        <div id="err" class="err"></div>
-        <button class="btn" type="submit" id="submit-btn">
-            <i class="fa-solid fa-right-to-bracket"></i> Sign In
-        </button>
-    </form>
+        <form onsubmit="submitForm(event)">
+            <div class="field"><i class="fa-solid fa-user"></i>
+                <input id="username" type="text" placeholder="Username" autocomplete="off" required>
+            </div>
+            <div class="field"><i class="fa-solid fa-lock"></i>
+                <input id="password" type="password" placeholder="Password" autocomplete="off" required>
+            </div>
+            <div class="field" id="confirm-field"><i class="fa-solid fa-lock"></i>
+                <input id="confirm" type="password" placeholder="Confirm Password" autocomplete="off">
+            </div>
+            <div id="err" class="err"></div>
+            <button class="btn" type="submit" id="submit-btn">
+                <i class="fa-solid fa-right-to-bracket"></i> Sign In
+            </button>
+        </form>
+    </main>
 
-    <div class="foot">AMR BR RANK GLORY SYSTEM</div>
+    <footer class="foot">AMR BR RANK GLORY SYSTEM</footer>
 </div>
 
 <script>
