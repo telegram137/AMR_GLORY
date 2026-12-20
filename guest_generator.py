@@ -57,7 +57,7 @@ class Config:
     UNITY_VERSION = "2018.4.12f1"
 
     URL_GUEST_REGISTER = "https://100067.connect.garena.com/api/v2/oauth/guest:register"
-    URL_TOKEN_GRANT = "https://100067.connect.garena.com/api/v2/oauth/guest/token:grant"
+    URL_TOKEN_GRANT = "https://100067.connect.garena.com/oauth/guest/token/grant"
     URL_MAJOR_LOGIN = "https://loginbp.ppmainecoonghj.com/MajorLogin"
     URL_MAJOR_REGISTER = "https://loginbp.ppmainecoonghj.com/MajorRegister"
     URL_NEWBIE_CHOICE = "https://loginbp.ppmainecoonghj.com/ChooseNewbieChoice"
@@ -331,10 +331,14 @@ def generate_random_name(prefix: str = "AMR") -> str:
     return f"{CUSTOM_NAME_PREFIX}{suffix}"
 
 
-def generate_password() -> str:
+def generate_password(region: str = "BD") -> str:
+    """Brand-prefixed guest password: AMR_<REGION>_<5 chars>_<5 chars>."""
     chars = string.ascii_uppercase + string.digits
-    suffix = "".join(random.choices(chars, k=26))
-    return f"{Config.PASSWORD_PREFIX}-{suffix}"
+    reg = str(region or "BD").strip().upper() or "BD"
+    return (
+        f"{Config.PASSWORD_PREFIX}_{reg}_"
+        f"{''.join(random.choices(chars, k=5))}_{''.join(random.choices(chars, k=5))}"
+    )
 
 
 def fetch_version_config(region: str = "BD", session: Optional[requests.Session] = None) -> Tuple[str, str, str, str, str]:
@@ -517,7 +521,7 @@ class GarenaClient:
         return hdrs
 
     def register_account(self, password: str, gop_url: str, app_version: str, retries: int = 3, status_cb=None, region: str = "BD") -> Optional[int]:
-        global _LAST_REG_AT, _REG_COOLDOWN_UNTIL
+        """Direct guest registration (AMR fast method, no proxy / no global lock)."""
         url = Config.URL_GUEST_REGISTER
         body = {
             "app_id": Config.APP_ID,
@@ -526,46 +530,30 @@ class GarenaClient:
             "source": 2,
         }
         data_str = json.dumps(body, separators=(",", ":"))
-        sig = hmac.new(Config.API_SECRET_KEY.encode(), data_str.encode(), hashlib.sha256).hexdigest()
-
-        for att in range(retries):
-            with _REG_LOCK:
-                now = time.time()
-                wait_until = max(_LAST_REG_AT + _REG_MIN_GAP + random.uniform(0.1, 0.5), _REG_COOLDOWN_UNTIL)
-                if wait_until > now:
-                    gap = wait_until - now
-                    if gap > 2.0 and status_cb:
-                        status_cb(f"[RATE LIMIT] Waiting {gap:.1f}s before next guest registration...")
-                    time.sleep(gap)
-                _LAST_REG_AT = time.time()
-
-            headers = {
-                "Host": "100067.connect.garena.com",
-                "Accept": "application/json",
-                "Accept-Encoding": "gzip",
-                "Connection": "Keep-Alive",
-                "Content-Type": "application/json; charset=utf-8",
-                "User-Agent": _msdk_ua_for_region(region),
-                "Authorization": f"Signature {sig}",
-            }
+        sig = hmac.new(Config.CLIENT_SECRET.encode(), data_str.encode(), hashlib.sha256).hexdigest()
+        headers = {
+            "Host": "100067.connect.garena.com",
+            "Accept": "application/json",
+            "Accept-Encoding": "gzip",
+            "Connection": "Keep-Alive",
+            "Content-Type": "application/json; charset=utf-8",
+            "User-Agent": _msdk_ua_for_region(region),
+            "Authorization": f"Signature {sig}",
+        }
+        for att in range(max(1, retries)):
             try:
-                resp = self.session.post(url, headers=headers, data=data_str, verify=False, timeout=10)
+                resp = self.session.post(url, headers=headers, data=data_str, verify=False, timeout=15)
                 if resp.status_code == 200:
                     rj = resp.json()
-                    uid = rj.get("data", {}).get("uid") or rj.get("uid")
+                    d = rj.get("data") if isinstance(rj.get("data"), dict) else {}
+                    uid = d.get("uid") or rj.get("uid")
                     if uid:
                         self.last_error = ""
                         return int(uid)
                     self.last_error = f"guest:register missing uid: {rj}"
                 elif resp.status_code == 429 or "too_many_requests" in resp.text:
-                    ra = resp.headers.get("Retry-After")
-                    try:
-                        wait_s = max(6.0, min(60.0, float(ra))) if ra else min(22.0, 6.0 * (att + 1))
-                    except Exception:
-                        wait_s = 8.0 * (att + 1)
-                    with _REG_LOCK:
-                        _REG_COOLDOWN_UNTIL = max(_REG_COOLDOWN_UNTIL, time.time() + wait_s)
-                    self.last_error = f"429 error_too_many_requests (cooldown {wait_s:.0f}s)"
+                    wait_s = 2.0 * (att + 1) + random.uniform(0.2, 0.8)
+                    self.last_error = "429 error_too_many_requests"
                     if status_cb:
                         status_cb(f"[429 RATE LIMIT] Garena temporary limit, backing off {wait_s:.0f}s...")
                     time.sleep(wait_s)
@@ -574,38 +562,43 @@ class GarenaClient:
                     self.last_error = f"guest:register HTTP {resp.status_code}: {resp.text[:120]}"
             except Exception as e:
                 self.last_error = f"guest:register err: {e}"
-            time.sleep(0.5 * (att + 1))
+            time.sleep(0.4 * (att + 1))
         return None
 
     def grant_token(self, uid: int, password: str, gop_url: str, app_version: str, retries: int = 3, region: str = "BD") -> Optional[Dict[str, Any]]:
+        """Direct guest token grant via form POST (AMR fast method)."""
         url = Config.URL_TOKEN_GRANT
-        body = {
-            "uid": uid,
+        form = {
+            "uid": str(uid),
             "password": password,
-            "client_id": Config.APP_ID,
-            "client_secret": Config.CLIENT_SECRET,
-            "client_type": 2,
             "response_type": "token",
+            "client_type": "2",
+            "client_secret": Config.CLIENT_SECRET,
+            "client_id": str(Config.APP_ID),
         }
-        for att in range(retries):
-            headers = {
-                "Host": "100067.connect.garena.com",
-                "Accept": "application/json",
-                "Accept-Encoding": "gzip",
-                "Connection": "Keep-Alive",
-                "Content-Type": "application/json; charset=utf-8",
-                "User-Agent": _msdk_ua_for_region(region),
-            }
+        headers = {
+            "Host": "100067.connect.garena.com",
+            "Accept": "application/json",
+            "Accept-Encoding": "gzip",
+            "Connection": "Keep-Alive",
+            "Content-Type": "application/x-www-form-urlencoded",
+            "User-Agent": _msdk_ua_for_region(region),
+        }
+        for att in range(max(1, retries)):
             try:
-                resp = self.session.post(url, headers=headers, json=body, verify=False, timeout=10)
+                resp = self.session.post(url, headers=headers, data=form, verify=False, timeout=15)
                 if resp.status_code == 200:
                     rj = resp.json()
-                    data = rj.get("data", {})
+                    data = rj.get("data") if isinstance(rj.get("data"), dict) and "access_token" in rj.get("data", {}) else rj
                     if "open_id" in data and "access_token" in data:
-                        return data
-                    self.last_error = f"token:grant bad body: {rj}"
+                        return {
+                            "open_id": str(data.get("open_id") or ""),
+                            "access_token": str(data.get("access_token") or ""),
+                            "platform": data.get("platform", 4) or 4,
+                        }
+                    self.last_error = f"token:grant bad body: {str(rj)[:160]}"
                 elif resp.status_code == 429:
-                    time.sleep(3.0 * (att + 1))
+                    time.sleep(2.0 * (att + 1))
                     continue
                 else:
                     self.last_error = f"token:grant HTTP {resp.status_code}: {resp.text[:120]}"
@@ -844,7 +837,7 @@ class AccountGenerator:
 
         for _attempt in range(2):
             try:
-                password = custom_password or generate_password()
+                password = custom_password or generate_password(eff_region)
 
                 # 1. Guest Registration
                 uid = api.register_account(password, gop_url, app_version, status_cb=callback, region=eff_region)
@@ -1105,7 +1098,7 @@ class AccountGenerator:
                     callback(msg)
 
         mode_label = "Active" if active_mode else "Non-Active"
-        _emit(f"Initializing AMR {mode_label} Guest Generation ({count} accounts, Region: {region})...")
+        _emit(f"Initializing AMR GLORY {mode_label} Guest Generation ({count} accounts, Region: {region})...")
 
         def _worker(idx: int) -> Optional[Dict[str, Any]]:
             _emit(f"[Account {idx}/{count}] Generating guest credentials ({prefix}_)...")
@@ -1120,7 +1113,7 @@ class AccountGenerator:
                 return retry_acc
             return None
 
-        max_workers = min(max(1, count), 4)
+        max_workers = min(max(1, count), 50)
         with ThreadPoolExecutor(max_workers=max_workers) as pool:
             futures = [pool.submit(_worker, idx) for idx in range(1, count + 1)]
             for fut in as_completed(futures):
