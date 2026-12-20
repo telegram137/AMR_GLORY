@@ -3,7 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b0c0a">
+<meta name="theme-color" content="#0d0b07">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png?v=5">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=5">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png?v=5">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=5">
 <title>AMR GLORY • Live Indexer & Control Center</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
@@ -138,6 +143,11 @@ button,input,a{font:inherit}button{cursor:pointer}
 @media(max-width:940px){.guild-analytics,.content{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:768px){body{background-attachment:scroll}.stat::after,.live-pill i{animation:none}.overlay{backdrop-filter:none}}
 @media(max-width:540px){.wrap{padding:14px 12px 44px}.gi-nums{grid-template-columns:repeat(2,1fr)}.chart-kpis{grid-template-columns:1fr}.cbar-row{grid-template-columns:72px 1fr 68px}.log{grid-template-columns:50px 1fr;font-size:10.5px}}
+/* AMR GOLORY emblem: complete logo + text clearly visible at every size */
+.logo,.gi-av{background:#080706!important;overflow:hidden!important}
+.logo img,.gi-av img{display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important;padding:0!important;transform:none!important;background:#080706!important;border-radius:0!important}
+.logo{width:56px!important;height:56px!important;border-radius:15px!important}
+.gi-av{width:56px!important;height:56px!important;border-radius:13px!important}
 </style>
 <link rel="stylesheet" href="/assets/password-toggle.css">
 </head>
@@ -145,7 +155,7 @@ button,input,a{font:inherit}button{cursor:pointer}
 <div class="wrap">
   <header class="top">
     <div class="brand">
-      <div class="logo"><img src="../assets/guild-emblem.jpg?v=4" alt=""></div>
+      <div class="logo"><img src="../assets/guild-emblem.png?v=5" alt=""></div>
       <div>
         <div class="brand-row"><h1>AMR <span>GLORY INDEXER</span></h1><span class="live-pill"><i></i>LIVE</span></div>
         <p>Live clan telemetry, weekly glory growth chart &amp; bot match indexer</p>
@@ -336,7 +346,7 @@ function renderGuildIndexer(){
     <div class="gi-card">
       <div class="gi-top">
         <div class="gi-left">
-          <div class="gi-av"><img src="../assets/guild-emblem.jpg?v=4" alt=""><span>LV.${lv}</span></div>
+          <div class="gi-av"><img src="../assets/guild-emblem.png?v=5" alt=""><span>LV.${lv}</span></div>
           <div style="min-width:0">
             <div class="gi-name">${esc(name)}</div>
             <div class="gi-id">Guild ID: ${esc(cid)}</div>

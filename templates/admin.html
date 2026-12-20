@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AMR GLORY — Admin Panel</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png?v=5">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=5">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png?v=5">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=5">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@700&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 <style>
@@ -282,6 +287,12 @@ button.adm-sm.danger{background:rgba(248,113,113,.1)!important;border-color:rgba
   .eng-grid{grid-template-columns:1fr}
   *{transition-duration:.1s!important}
 }
+/* AMR GOLORY emblem: complete logo + text clearly visible at every size */
+.lg-ic,.tb-ic{overflow:hidden!important;background:#080706!important}
+.lg-ic img,.tb-ic img{display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important;padding:0!important;transform:none!important;background:#080706!important;border-radius:0!important}
+.lg-ic{width:62px!important;height:62px!important;border-radius:17px!important}
+.tb-ic{width:48px!important;height:48px!important;border-radius:14px!important}
+@media(max-width:420px){.lg-ic{width:58px!important;height:58px!important}.tb-ic{width:42px!important;height:42px!important}}
 </style>
 <link rel="stylesheet" href="/assets/password-toggle.css">
 </head>
@@ -290,7 +301,7 @@ button.adm-sm.danger{background:rgba(248,113,113,.1)!important;border-color:rgba
 <div id="login-screen">
     <div class="login-screen-inner"><div class="login-card">
         <div class="lg-head">
-            <div class="lg-ic"><img src="../assets/guild-emblem.jpg?v=4" alt=""></div>
+            <div class="lg-ic"><img src="../assets/guild-emblem.png?v=5" alt=""></div>
             <div><div class="lg-title">ADMIN PANEL</div><div class="lg-sub">Master Access</div></div>
         </div>
         <form onsubmit="submitPw(event)">
@@ -308,7 +319,7 @@ button.adm-sm.danger{background:rgba(248,113,113,.1)!important;border-color:rgba
 <div class="shell">
     <div class="topbar">
         <div class="tb-left">
-            <div class="tb-ic"><img src="../assets/guild-emblem.jpg?v=4" alt=""></div>
+            <div class="tb-ic"><img src="../assets/guild-emblem.png?v=5" alt=""></div>
             <div><div class="tb-name">ADMIN PANEL</div><div class="tb-sub">AMR GLORY • Master Control</div></div>
         </div>
         <button class="btn btn-danger" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> Exit</button>

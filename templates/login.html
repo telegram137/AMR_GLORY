@@ -6,7 +6,10 @@
 <title>AMR GLORY — Sign In</title>
 <meta name="theme-color" content="#0d0b07">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png?v=5">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=5">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png?v=5">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=5">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 <style>
@@ -282,6 +285,16 @@ form .btn#submit-btn:after{
   .foot{padding-top:14px!important;letter-spacing:1.7px!important}
   .auth-hero .brand-sub{letter-spacing:2.6px!important}
 }
+/* AMR GOLORY emblem: complete logo + text clearly visible at every size */
+.logo-box{overflow:hidden!important;background:#080706!important}
+.logo-box img{display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important;padding:0!important;transform:none!important;background:#080706!important}
+.auth-hero .logo-box{width:132px!important;height:132px!important;flex-basis:132px!important;border-radius:31px!important}
+.auth-hero .logo-box img{object-fit:contain!important;padding:0!important;background:#080706!important}
+@media(max-width:600px){
+  .logo-box{width:54px;height:54px;flex:0 0 54px;border-radius:14px}
+  .auth-hero .logo-box{width:116px!important;height:116px!important;flex-basis:116px!important;border-radius:28px!important}
+}
+@media(max-width:380px){.auth-hero .logo-box{width:108px!important;height:108px!important;flex-basis:108px!important}}
 </style>
 <link rel="stylesheet" href="/assets/password-toggle.css">
 </head>
@@ -289,7 +302,7 @@ form .btn#submit-btn:after{
 <div class="card">
     <header class="auth-hero">
         <div class="logo-row">
-            <div class="logo-box"><img src="../assets/guild-emblem.jpg?v=4" alt=""></div>
+            <div class="logo-box"><img src="../assets/guild-emblem.png?v=5" alt=""></div>
             <div>
                 <div class="brand-name">AMR GLORY</div>
                 <div class="brand-sub">Bot Control Panel</div>

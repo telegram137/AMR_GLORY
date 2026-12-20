@@ -6,7 +6,10 @@
 <title>AMR GLORY — Panel</title>
 <meta name="theme-color" content="#0d0b07">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png?v=5">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=5">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png?v=5">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=5">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 <style>
@@ -736,6 +739,27 @@ body{height:auto!important;min-height:100vh!important;max-height:none!important;
 .apk-help-ok{width:100%;min-height:44px;border-radius:12px!important;background:linear-gradient(135deg,#fbecc6 0%,#dcc086 52%,#b99558 100%)!important;color:#1a1408!important;border:1px solid rgba(255,245,214,.85)!important;font-size:12px;font-weight:900;letter-spacing:1px;text-transform:uppercase;cursor:pointer;box-shadow:0 10px 24px rgba(184,148,90,.24),inset 0 1px rgba(255,255,255,.75)!important}
 @keyframes apkHelpIn{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.apk-banner:after{animation:none!important}.apk-banner:active{transform:none}.apk-help-card{animation:none!important}}
+/* AMR GOLORY emblem: complete logo + text clearly visible at every size */
+.tb-logo,.gc-avatar,.ch-avatar,.apk-help-ic{background:#080706!important;overflow:hidden!important}
+.apk-logo{background:#080706!important}
+.tb-logo img,.gc-avatar img,.gc-avatar img.guild-emblem,.ch-avatar img,.apk-logo img,.apk-help-ic img{display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important;padding:0!important;transform:none!important;background:#080706!important;border-radius:0!important}
+.apk-logo img{border-radius:12px!important}
+.tb-logo{width:44px!important;height:44px!important;flex:0 0 44px!important;border-radius:12px!important}
+.gc-avatar{width:64px!important;height:64px!important;flex:0 0 64px!important;border-radius:15px!important}
+.ch-avatar{width:60px!important;height:60px!important;border-radius:14px!important}
+.apk-logo{width:52px!important;height:52px!important;flex:0 0 52px!important;border-radius:14px!important}
+.apk-help-ic{width:58px!important;height:58px!important;flex:0 0 58px!important;border-radius:15px!important}
+@media(max-width:600px){
+  .tb-logo{width:42px!important;height:42px!important;flex:0 0 42px!important}
+  .gc-avatar{width:60px!important;height:60px!important;flex:0 0 60px!important}
+  .ch-avatar{width:56px!important;height:56px!important}
+}
+@media(max-width:380px){
+  .tb-logo{width:40px!important;height:40px!important;flex:0 0 40px!important}
+  .gc-avatar{width:56px!important;height:56px!important;flex:0 0 56px!important}
+  .apk-logo{width:46px!important;height:46px!important;flex:0 0 46px!important}
+  .apk-help-ic{width:54px!important;height:54px!important;flex:0 0 54px!important}
+}
 </style>
 <link rel="stylesheet" href="/assets/password-toggle.css">
 </head>
@@ -744,7 +768,7 @@ body{height:auto!important;min-height:100vh!important;max-height:none!important;
 <!-- Topbar -->
 <div class="topbar">
     <div class="tb-left">
-        <div class="tb-logo"><img src="../assets/guild-emblem.jpg?v=4" alt=""></div>
+        <div class="tb-logo"><img src="../assets/guild-emblem.png?v=5" alt=""></div>
         <div class="tb-brand">AMR<span> GLORY</span></div>
         <div class="tb-pill pro-badge" aria-label="PRO badge"><i class="fa-solid fa-crown pro-mark" aria-hidden="true"></i><span>PRO</span></div>
     </div>
@@ -763,7 +787,7 @@ body{height:auto!important;min-height:100vh!important;max-height:none!important;
 <div class="apk-help-bg" id="apk-help-bg" role="dialog" aria-modal="true" aria-labelledby="apk-help-title" onclick="if(event.target===this) closeInstallHelp()">
     <div class="apk-help-card">
         <div class="apk-help-head">
-            <div class="apk-help-ic"><img src="../assets/guild-emblem.jpg?v=4" alt=""></div>
+            <div class="apk-help-ic"><img src="../assets/guild-emblem.png?v=5" alt=""></div>
             <div>
                 <div class="apk-help-title" id="apk-help-title">Install AMR GLORY</div>
                 <div class="apk-help-sub">Add the app to your home screen</div>
@@ -786,7 +810,7 @@ body{height:auto!important;min-height:100vh!important;max-height:none!important;
         <a class="apk-banner" id="apk-install-banner" href="#" role="button" onclick="installAmrApp(event)" aria-label="Install AMR GLORY app on your phone">
             <span class="apk-left">
                 <span class="apk-logo">
-                    <img src="../assets/guild-emblem.jpg?v=4" alt="">
+                    <img src="../assets/guild-emblem.png?v=5" alt="">
                     <span class="apk-dl-badge"><i class="fa-solid fa-download"></i></span>
                 </span>
                 <span class="apk-text">
@@ -1496,7 +1520,7 @@ function renderClanBundleParts(cid, clanTeams, accs, logs, statsData){
             <div class="ch-pill"><i class="fa-solid fa-star"></i>${activeMatchesSum > 0 ? `${activeMatchesSum} LIVE MATCHES` : `${clanTeams.length} SQUAD${clanTeams.length > 1 ? "S" : ""}`}</div>
             <div class="ch-top">
                 <div class="ch-left">
-                    <div class="ch-avatar"><img src="../assets/guild-emblem.jpg?v=4" alt=""><span class="lv">LV.${lv}</span></div>
+                    <div class="ch-avatar"><img src="../assets/guild-emblem.png?v=5" alt=""><span class="lv">LV.${lv}</span></div>
                     <div style="min-width:0">
                         <div class="ch-title">${esc(clanName)}</div>
                         ${slogan ? `<div class="ch-slogan">"${esc(slogan)}"</div>` : ""}
