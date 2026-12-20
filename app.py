@@ -2238,6 +2238,19 @@ async def create_four_accounts(region: str, clan_id: str, count: int = 4, passwo
             )
         )
 
+        # Refund credits for any account that could not be created
+        if owner_username and len(accounts) < count:
+            try:
+                refund = int(count - len(accounts))
+                _users = load_users()
+                _u = _users.get(owner_username)
+                if _u and refund > 0:
+                    _u["credits"] = int(_u.get("credits", 0)) + refund
+                    save_users(_users)
+                    _prog(f"[REFUND] {refund} credit(s) returned for {refund} failed account(s).")
+            except Exception:
+                pass
+
         if not accounts:
             _prog("[ERR] Account generation failed. Please try again.")
             bot_state.create_meta["active"] = False

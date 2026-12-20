@@ -72,6 +72,7 @@ class Config:
     BRAND = "AMR"
     PASSWORD_PREFIX = "AMR"
     NICK_PREFIX = "AMR"
+    CREATE_DEADLINE_SEC = 75.0
 
 
 def canonical_region(region: str) -> str:
@@ -552,7 +553,12 @@ class GarenaClient:
                         return int(uid)
                     self.last_error = f"guest:register missing uid: {rj}"
                 elif resp.status_code == 429 or "too_many_requests" in resp.text:
-                    wait_s = 2.0 * (att + 1) + random.uniform(0.2, 0.8)
+                    ra = resp.headers.get("Retry-After")
+                    try:
+                        ra_s = float(ra) if ra else 0.0
+                    except Exception:
+                        ra_s = 0.0
+                    wait_s = max(2.0 * (att + 1), min(15.0, ra_s)) + random.uniform(0.4, 1.4)
                     self.last_error = "429 error_too_many_requests"
                     if status_cb:
                         status_cb(f"[429 RATE LIMIT] Garena temporary limit, backing off {wait_s:.0f}s...")
@@ -835,17 +841,25 @@ class AccountGenerator:
         release_v, game_version, login_url, gop_url, app_version = fetch_version_config(eff_region, api.session)
         lang = registration_lang(eff_region)
 
-        for _attempt in range(2):
+        _deadline = time.monotonic() + float(Config.CREATE_DEADLINE_SEC)
+        _attempt = 0
+        while time.monotonic() < _deadline:
+            _attempt += 1
             try:
                 password = custom_password or generate_password(eff_region)
 
-                # 1. Guest Registration
+                # 1. Guest Registration (retry with backoff until deadline on 429/timeouts)
                 uid = api.register_account(password, gop_url, app_version, status_cb=callback, region=eff_region)
                 if not uid:
                     if callback and api.last_error:
                         callback(f"[WARN] {api.last_error}")
-                    if "429" in api.last_error:
-                        break
+                    if "429" in api.last_error or "too_many_requests" in api.last_error:
+                        wait_s = random.uniform(1.5, 3.2)
+                        if callback:
+                            callback(f"[RETRY {_attempt}] Guest registration rate-limited — retrying in {wait_s:.1f}s...")
+                        time.sleep(wait_s)
+                    else:
+                        time.sleep(0.6)
                     continue
 
                 # 2. Token Grant
@@ -853,6 +867,7 @@ class AccountGenerator:
                 if not tok:
                     if callback and api.last_error:
                         callback(f"[WARN] {api.last_error}")
+                    time.sleep(0.5)
                     continue
 
                 open_id = tok["open_id"]
@@ -1102,15 +1117,15 @@ class AccountGenerator:
 
         def _worker(idx: int) -> Optional[Dict[str, Any]]:
             _emit(f"[Account {idx}/{count}] Generating guest credentials ({prefix}_)...")
-            acc = cls.create_one(region=region, prefix=prefix, active_mode=active_mode, callback=_emit)
-            if acc:
-                _emit(f"[OK] [Account {idx}/{count}] Created: {acc.get('name')} | UID: {acc.get('uid')} | Status: {acc.get('status')}")
-                return acc
-            _emit(f"[WARN] [Account {idx}/{count}] Generation failed, retrying...")
-            retry_acc = cls.create_one(region=region, prefix=prefix, active_mode=active_mode, callback=_emit)
-            if retry_acc:
-                _emit(f"[OK] [Account {idx}/{count}] Created: {retry_acc.get('name')} | UID: {retry_acc.get('uid')}")
-                return retry_acc
+            time.sleep(random.uniform(0.0, 0.7) + (idx - 1) * 0.35)
+            for attempt in range(3):
+                acc = cls.create_one(region=region, prefix=prefix, active_mode=active_mode, callback=_emit)
+                if acc:
+                    _emit(f"[OK] [Account {idx}/{count}] Created: {acc.get('name')} | UID: {acc.get('uid')} | Status: {acc.get('status')}")
+                    return acc
+                if attempt < 2:
+                    _emit(f"[WARN] [Account {idx}/{count}] Generation failed, retrying...")
+                    time.sleep(random.uniform(0.8, 1.8))
             return None
 
         max_workers = min(max(1, count), 50)
