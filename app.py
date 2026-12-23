@@ -87,7 +87,6 @@ GLORY_FILE = os.path.join(CURRENT_DIR, "glory.json")
 CLAN_HISTORY_FILE = os.path.join(CURRENT_DIR, "clan_history.json")
 USERS_FILE = os.path.join(CURRENT_DIR, "users.json")
 COUPONS_FILE = os.path.join(CURRENT_DIR, "coupons.json")
-NOTICES_FILE = os.path.join(CURRENT_DIR, "notices.json")
 TEAMS_DIR = os.path.join(CURRENT_DIR, "teams")
 TEMPLATES_DIR = os.path.join(CURRENT_DIR, "templates")
 ASSETS_DIR = os.path.join(CURRENT_DIR, "assets")
@@ -504,21 +503,6 @@ def load_coupons() -> dict:
 def save_coupons(coupons: dict):
     with open(COUPONS_FILE, "w", encoding="utf-8") as f:
         json.dump(coupons, f, indent=2)
-
-
-def load_notices() -> list:
-    if not os.path.exists(NOTICES_FILE):
-        return []
-    try:
-        with open(NOTICES_FILE, "r", encoding="utf-8") as f:
-            return json.load(f)
-    except Exception:
-        return []
-
-
-def save_notices(notices: list):
-    with open(NOTICES_FILE, "w", encoding="utf-8") as f:
-        json.dump(notices, f, indent=2)
 
 
 def _hash_password(pw: str) -> str:
@@ -3194,13 +3178,6 @@ async def api_history(request):
     return aiohttp.web.json_response({"ok": True, "history": guilds})
 
 
-async def api_notices(request):
-    return aiohttp.web.json_response({
-        "ok": True,
-        "notices": [n for n in load_notices() if n.get("active", True)],
-    })
-
-
 _clan_info_cache: Dict[str, dict] = {}
 _CLAN_CACHE_TTL = 8.0
 _clan_match_refresh_ts: Dict[str, float] = {}
@@ -3660,38 +3637,6 @@ async def api_admin_add_credits(request):
     return aiohttp.web.json_response({"ok": True, "new_balance": users[username]["credits"]})
 
 
-async def api_admin_notices(request):
-    s = _current_user(request)
-    if not s or not s.get("is_admin"):
-        return aiohttp.web.json_response({"ok": False, "error": "Unauthorized"})
-    return aiohttp.web.json_response({"ok": True, "notices": load_notices()})
-
-
-async def api_admin_notice_create(request):
-    s = _current_user(request)
-    if not s or not s.get("is_admin"):
-        return aiohttp.web.json_response({"ok": False, "error": "Unauthorized"})
-    body = await request.json()
-    title = str(body.get("title", "")).strip()
-    msg = str(body.get("message", "")).strip()
-    if not title or not msg:
-        return aiohttp.web.json_response({"ok": False, "error": "Title and message required"})
-    notices = load_notices()
-    notices.append({"id": secrets.token_hex(6), "title": title, "message": msg, "active": True, "created": time.time()})
-    save_notices(notices)
-    return aiohttp.web.json_response({"ok": True})
-
-
-async def api_admin_notice_dismiss(request):
-    s = _current_user(request)
-    if not s or not s.get("is_admin"):
-        return aiohttp.web.json_response({"ok": False, "error": "Unauthorized"})
-    body = await request.json()
-    nid = str(body.get("id", "")).strip()
-    save_notices([n for n in load_notices() if n.get("id") != nid])
-    return aiohttp.web.json_response({"ok": True})
-
-
 async def api_admin_stats(request):
     s = _current_user(request)
     if not s or not s.get("is_admin"):
@@ -3933,7 +3878,6 @@ def create_web_app() -> aiohttp.web.Application:
     app.router.add_post("/api/user/change_password", api_change_password)
     app.router.add_get("/api/user/squad_info", api_squad_info)
     app.router.add_get("/api/user/history", api_history)
-    app.router.add_get("/api/notices", api_notices)
 
     # Admin APIs
     app.router.add_post("/api/admin/login", api_admin_login)
@@ -3943,9 +3887,6 @@ def create_web_app() -> aiohttp.web.Application:
     app.router.add_get("/api/admin/users", api_admin_users)
     app.router.add_post("/api/admin/user/action", api_admin_user_action)
     app.router.add_post("/api/admin/credits/add", api_admin_add_credits)
-    app.router.add_get("/api/admin/notices", api_admin_notices)
-    app.router.add_post("/api/admin/notice/create", api_admin_notice_create)
-    app.router.add_post("/api/admin/notice/dismiss", api_admin_notice_dismiss)
     app.router.add_get("/api/admin/stats", api_admin_stats)
     app.router.add_get("/api/admin/history", api_admin_history)
     app.router.add_get("/api/admin/squads", api_admin_squads)

@@ -990,17 +990,6 @@ body{height:auto!important;min-height:100vh!important;max-height:none!important;
     </div>
 </div>
 
-<!-- Notice Modal (per-user) -->
-<div class="notice-modal-bg" id="notice-bg">
-    <div class="notice-modal">
-        <button class="notice-x" onclick="closeNotice()"><i class="fa-solid fa-xmark"></i></button>
-        <div class="notice-check"><i class="fa-solid fa-check"></i></div>
-        <div class="notice-title" id="notice-title">Important Update</div>
-        <div class="notice-msg" id="notice-msg"></div>
-        <button class="notice-btn" onclick="contactTelegram()">Chat Now</button>
-    </div>
-</div>
-
 <div class="modal-bg" id="details-modal">
     <div class="modal">
         <div class="modal-head"><h3><i class="fa-solid fa-circle-info"></i>Guild Details</h3>
@@ -1072,7 +1061,6 @@ let lastBotFetch = 0;
 let currentBots = [];
 let currentClans = [];
 let currentSquadExport = null;
-let dismissedNotices = new Set();
 const clanNameCache = new Map();
 const clanNameRetryAt = new Map();
 
@@ -2505,34 +2493,6 @@ function closeInstallHelp(){
     }
 })();
 
-// Notice system
-function contactTelegram(){
-    window.open("https://t.me/Itz_Jahid_X", "_blank");
-    closeNotice();
-}
-function closeNotice(){
-    const t = document.getElementById("notice-title").innerText;
-    dismissedNotices.add(t);
-    try{ localStorage.setItem("shappno_notices", JSON.stringify([...dismissedNotices])); }catch(e){}
-    document.getElementById("notice-bg").classList.remove("active");
-}
-async function checkNotices(){
-    try{
-        const stored = localStorage.getItem("shappno_notices");
-        if(stored){ dismissedNotices = new Set(JSON.parse(stored)); }
-    }catch(e){}
-    try{
-        const r = await fetch("/api/notices");
-        const d = await r.json();
-        if(!d.ok || !d.notices || d.notices.length === 0) return;
-        const n = d.notices.find(x => !dismissedNotices.has(x.title));
-        if(!n) return;
-        document.getElementById("notice-title").innerText = n.title;
-        document.getElementById("notice-msg").innerText = n.message;
-        document.getElementById("notice-bg").classList.add("active");
-    }catch(e){}
-}
-
 function manualRefresh(){ loadBots(); loadMe(); toast("Refreshed", "info"); }
 
 async function logout(){
@@ -2570,7 +2530,7 @@ document.addEventListener("visibilitychange", ()=>{
     if(document.visibilityState === "visible") loadBots();
 });
 
-loadMe().then(()=>{ loadBots(); checkNotices(); });
+loadMe().then(()=>{ loadBots(); });
 </script>
 <script src="/assets/password-toggle.js"></script>
 </body>

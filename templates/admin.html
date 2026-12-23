@@ -330,7 +330,7 @@ button.adm-sm.danger{background:rgba(248,113,113,.1)!important;border-color:rgba
         <button class="btn btn-danger" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> Exit</button>
     </div>
 
-    <div class="admin-intro"><div><div class="intro-kicker">AMR GLORY · ADMINISTRATION</div><div class="intro-title">Welcome to your control room</div><div class="intro-copy">Manage users, credits, notices, and launches from one place.</div></div><div class="admin-tools"><input id="admin-search" class="admin-search" type="search" placeholder="Search users, coupons, history…" aria-label="Search admin records"><button class="btn btn-gold" id="refresh-admin" type="button" onclick="manualRefreshAdmin()"><i class="fa-solid fa-rotate"></i> Refresh data</button></div></div>
+    <div class="admin-intro"><div><div class="intro-kicker">AMR GLORY · ADMINISTRATION</div><div class="intro-title">Welcome to your control room</div><div class="intro-copy">Manage users, credits, and launches from one place.</div></div><div class="admin-tools"><input id="admin-search" class="admin-search" type="search" placeholder="Search users, coupons, history…" aria-label="Search admin records"><button class="btn btn-gold" id="refresh-admin" type="button" onclick="manualRefreshAdmin()"><i class="fa-solid fa-rotate"></i> Refresh data</button></div></div>
 
     <nav class="admin-nav" aria-label="Admin sections"><a class="active" href="#overview"><i class="fa-solid fa-chart-pie"></i>Overview</a><a href="#squads"><i class="fa-solid fa-server"></i>Live Squads</a><a href="#logs"><i class="fa-solid fa-terminal"></i>Live Logs</a><a href="#tools"><i class="fa-solid fa-wand-magic-sparkles"></i>Quick tools</a><a href="#engine"><i class="fa-solid fa-sliders"></i>Engine</a><a href="#coupons"><i class="fa-solid fa-ticket"></i>Coupons</a><a href="#users"><i class="fa-solid fa-users"></i>Users</a><a href="#history"><i class="fa-solid fa-clock-rotate-left"></i>History</a></nav>
 
@@ -362,17 +362,6 @@ button.adm-sm.danger{background:rgba(248,113,113,.1)!important;border-color:rgba
     </div>
 
     <div class="grid" id="tools">
-        <div class="card" id="notices">
-            <div class="card-head"><div class="card-ic"><i class="fa-solid fa-bullhorn"></i></div><div class="card-title">Create Notice (Site-wide)</div></div>
-            <div class="card-body">
-                <div class="info"><i class="fa-solid fa-circle-info"></i><div>Users will see this popup every time they open the dashboard (until they dismiss or you delete it).</div></div>
-                <div class="field"><label>Title</label><input id="nt-title" type="text" placeholder="e.g. Important Update"></div>
-                <div class="field"><label>Message</label><textarea id="nt-msg" placeholder="e.g. IND Server Maintenance..."></textarea></div>
-                <button class="btn btn-violet" style="width:100%;justify-content:center" onclick="createNotice()"><i class="fa-solid fa-plus"></i> Post Notice</button>
-                <div id="nt-resp" class="msg"></div>
-            </div>
-        </div>
-
         <div class="card">
             <div class="card-head"><div class="card-ic"><i class="fa-solid fa-ticket"></i></div><div class="card-title">Create Coupons</div></div>
             <div class="card-body">
@@ -411,11 +400,6 @@ button.adm-sm.danger{background:rgba(248,113,113,.1)!important;border-color:rgba
                 <button class="btn btn-gold" style="width:100%;justify-content:center" onclick="saveEngineSettings()"><i class="fa-solid fa-check"></i> Apply Settings Live</button>
                 <div id="eng-msg" class="msg"></div>
             </div>
-        </div>
-
-        <div class="card">
-            <div class="card-head"><div class="card-ic"><i class="fa-solid fa-list"></i></div><div class="card-title">Active Notices</div></div>
-            <div class="scroll" id="notices-box" style="max-height:220px"><div class="empty"><i class="fa-solid fa-bullhorn"></i>No notices</div></div>
         </div>
     </div>
 
@@ -529,7 +513,7 @@ function showAdminContent(){
 }
 
 async function refreshAll(){
-    loadStats(); loadSquads(); loadLogs(); loadEngineSettings(); loadCoupons(); loadUsers(); loadNotices(); loadHistory();
+    loadStats(); loadSquads(); loadLogs(); loadEngineSettings(); loadCoupons(); loadUsers(); loadHistory();
 }
 
 async function checkSession(){
@@ -667,46 +651,6 @@ async function saveEngineSettings(){
     }catch(e){ toast("Network error", "error"); }
 }
 
-async function createNotice(){
-    const title = document.getElementById("nt-title").value.trim();
-    const msg = document.getElementById("nt-msg").value.trim();
-    const resp = document.getElementById("nt-resp");
-    resp.className = "msg";
-    if(!title || !msg){ toast("Title & message required", "error"); return; }
-    try{
-        const r = await fetch("/api/admin/notice/create", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({title, message: msg})});
-        const d = await r.json();
-        if(d.ok){
-            resp.className = "msg ok";
-            resp.innerText = "✅ Notice posted!";
-            document.getElementById("nt-title").value = "";
-            document.getElementById("nt-msg").value = "";
-            toast("Notice posted", "success");
-            loadNotices();
-        } else {
-            resp.className = "msg err";
-            resp.innerText = "❌ " + (d.error || "Failed");
-        }
-    }catch(e){ toast("Network error", "error"); }
-}
-
-async function loadNotices(){
-    try{
-        const r = await fetch("/api/admin/notices");
-        const d = await r.json();
-        const box = document.getElementById("notices-box");
-        if(!d.ok || !d.notices || !d.notices.length){ box.innerHTML = '<div class="empty"><i class="fa-solid fa-bullhorn"></i>No notices</div>'; return; }
-        box.innerHTML = d.notices.map(n => `
-            <div class="row">
-                <div style="flex:1;min-width:0">
-                    <div class="user-name">${esc(n.title)}</div>
-                    <div class="user-meta" style="white-space:normal;line-height:1.4;margin-top:4px">${esc(n.message).slice(0,120)}</div>
-                </div>
-                <button class="copy" onclick="dismissNotice('${esc(n.id)}')"><i class="fa-solid fa-trash"></i> Delete</button>
-            </div>`).join("");
-    }catch(e){}
-}
-
 function adminConfirm(title, message, withInput=false, placeholder="", okLabel="Confirm"){
     const bg = document.getElementById("adm-pop-bg");
     const inp = document.getElementById("adm-pop-input");
@@ -727,15 +671,6 @@ function adminConfirm(title, message, withInput=false, placeholder="", okLabel="
         document.getElementById("adm-pop-no").onclick = () => done(withInput ? null : false);
         bg.onclick = e => { if(e.target === bg) done(withInput ? null : false); };
     });
-}
-
-async function dismissNotice(id){
-    if(!(await adminConfirm("Delete Notice", "Remove this notice for all users?"))) return;
-    try{
-        await fetch("/api/admin/notice/dismiss", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({id})});
-        toast("Notice deleted", "success");
-        loadNotices();
-    }catch(e){ toast("Failed", "error"); }
 }
 
 async function createCoupon(){
@@ -927,7 +862,7 @@ function copyCode(code){
 
 document.getElementById("admin-search").addEventListener("input", e=>{
     const query=e.target.value.trim().toLowerCase();
-    document.querySelectorAll("#notices-box .row,#coupons-box .row,#users-box .row,#history-box .row").forEach(row=>{
+    document.querySelectorAll("#coupons-box .row,#users-box .row,#history-box .row").forEach(row=>{
         row.hidden=query!==""&&!row.textContent.toLowerCase().includes(query);
     });
 });
