@@ -2,6 +2,12 @@
 __pycache__/
 *.pyc
 accounts.json
+accounts.txt
+Account_bd.txt
+Account_ind.txt
+devices.json
+proxy.txt
+proxies.txt
 *.log
 .env
 

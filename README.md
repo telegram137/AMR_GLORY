@@ -7,12 +7,12 @@ AMR GLORY ব্র্যান্ডে কাস্টমাইজ করা P
 - **ব্র্যান্ড নাম:** `AMR` / `AMR GLORY`
 - **লোগো:** নতুন AMR GOLORY লোগো ও PWA আইকন (`assets/`) সব জায়গায় ব্যবহার করা হয়েছে
 - **নতুন গেস্ট অ্যাকাউন্ট নাম:** `♡ᎷᎪΝΝᎪΝ♡` + ৪টি English letter/number (মোট ১২ character)
-- **পাসওয়ার্ড ফরম্যাট:** `AMR_<REGION>_XXXXX_XXXXX` (যেমন `AMR_BD_AB12C_9XYZ0`)
-- **অ্যাকাউন্ট তৈরির পদ্ধতি:** TZRBHAI-এর সরাসরি গেস্ট রেজিস্ট্রেশন ও টোকেন গ্রান্ট পদ্ধতি (`guest_generator.py`) ব্যবহার করা হয়েছে
-  - Guest Register: JSON + HMAC-SHA256 signature
-  - Token Grant: form POST
-  - সর্বোচ্চ ৫০টি worker একসাথে (কনকারেন্সি)
-  - 429 রেট-লিমিটে ৭৫ সেকেন্ড পর্যন্ত backoff ও রিট্রাই
+- **পাসওয়ার্ড ফরম্যাট:** `AMR` প্রিফিক্সসহ ১৬ ক্যারেক্টার (যেমন `AMR8752C1BCC1C04`)
+- **অ্যাকাউন্ট তৈরির পদ্ধতি:** পুরোনো জেনারেটরের বদলে নতুন সরাসরি গেস্ট রেজিস্ট্রেশন ও অটো-অ্যাক্টিভেশন ইঞ্জিন (`guest_generator.py`) ব্যবহার করা হয়েছে
+  - Guest Register (HMAC-SHA256 signed JSON) → Token Grant → MajorRegister → MajorLogin → GetLoginData → Newbie Onboarding
+  - একাধিক region profile ও device profile fallback
+  - প্রয়োজন হলে `proxy.txt` / `proxies.txt` সাপোর্ট; না থাকলে direct mode
+  - তৈরি হওয়া অ্যাকাউন্ট `accounts.json`-এ সংরক্ষিত হয় এবং বট লঞ্চের জন্য প্রস্তুত থাকে
   - তৈরি না হলে সেই অ্যাকাউন্টের ক্রেডিট স্বয়ংক্রিয়ভাবে ফেরত
 - **অ্যাডমিন ডিফল্ট পাসওয়ার্ড:** `AMRGLORY` (`ADMIN_PASSWORD` environment variable দিয়ে পরিবর্তন করা যায়)
 - **ম্যাচমেকিং লজিক:** V5 অপরিবর্তিত; শুধু ব্র্যান্ডিং, অ্যাকাউন্ট নাম ও পাসওয়ার্ড ফরম্যাট AMR করা হয়েছে
