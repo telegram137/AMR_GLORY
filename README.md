@@ -7,11 +7,11 @@ AMR GLORY ব্র্যান্ডে কাস্টমাইজ করা P
 - **ব্র্যান্ড নাম:** `AMR` / `AMR GLORY`
 - **লোগো:** নতুন AMR GOLORY লোগো ও PWA আইকন (`assets/`) সব জায়গায় ব্যবহার করা হয়েছে
 - **নতুন গেস্ট অ্যাকাউন্ট নাম:** `♡ᎷᎪΝΝᎪΝ♡` + ৪টি English letter/number (মোট ১২ character)
-- **পাসওয়ার্ড ফরম্যাট:** `AMR` প্রিফিক্সসহ ১৬ ক্যারেক্টার (যেমন `AMR8752C1BCC1C04`)
-- **অ্যাকাউন্ট তৈরির পদ্ধতি:** পুরোনো জেনারেটরের বদলে নতুন সরাসরি গেস্ট রেজিস্ট্রেশন ও অটো-অ্যাক্টিভেশন ইঞ্জিন (`guest_generator.py`) ব্যবহার করা হয়েছে
-  - Guest Register (HMAC-SHA256 signed JSON) → Token Grant → MajorRegister → MajorLogin → GetLoginData → Newbie Onboarding
-  - একাধিক region profile ও device profile fallback
-  - প্রয়োজন হলে `proxy.txt` / `proxies.txt` সাপোর্ট; না থাকলে direct mode
+- **পাসওয়ার্ড ফরম্যাট:** `AMR` প্রিফিক্সসহ ১৬ ক্যারেক্টার uppercase letter/number (যেমন `AMRH50U3JK16KY0T`)
+- **অ্যাকাউন্ট তৈরির পদ্ধতি:** নতুন গেস্ট অ্যাকাউন্ট জেনারেটর (`guest_generator.py`) ব্যবহার করা হয়েছে
+  - Guest Register (HMAC-SHA256 signed JSON) → Token Grant → MajorRegister → MajorLogin → GetLoginData → Newbie Choice
+  - 429 রেট-লিমিটে স্মার্ট cooldown/backoff ও পুনরায় চেষ্টা
+  - region অনুযায়ী IP, language ও device profile; প্রতিটি অ্যাকাউন্টের ডিভাইস আলাদা `devices.json`-এ সংরক্ষিত হয়
   - তৈরি হওয়া অ্যাকাউন্ট `accounts.json`-এ সংরক্ষিত হয় এবং বট লঞ্চের জন্য প্রস্তুত থাকে
   - তৈরি না হলে সেই অ্যাকাউন্টের ক্রেডিট স্বয়ংক্রিয়ভাবে ফেরত
 - **অ্যাডমিন ডিফল্ট পাসওয়ার্ড:** `AMRGLORY` (`ADMIN_PASSWORD` environment variable দিয়ে পরিবর্তন করা যায়)
