@@ -1,6 +1,11 @@
 .venv/
 __pycache__/
 *.pyc
+*.log
+.env
+
+# Runtime data (never commit)
+users.json
 accounts.json
 accounts.txt
 Account_bd.txt
@@ -8,7 +13,11 @@ Account_ind.txt
 devices.json
 proxy.txt
 proxies.txt
-*.log
-.env
-
-users.json
+token_cache.json
+coupons.json
+notices.json
+settings.json
+clan_history.json
+clan_state.json
+glory.json
+teams/

@@ -189,6 +189,14 @@ def _normalize_region(reg: Any) -> str:
     return ""
 
 
+def canonical_region(region: Any) -> str:
+    """Public region normalizer used by the web app (EU -> EUROPE)."""
+    r = _normalize_region(region)
+    if r:
+        return "EUROPE" if r == "EU" else r
+    return str(region or "BD").upper().strip() or "BD"
+
+
 def _is_ind_server(url: Any) -> bool:
     u = str(url or "").lower()
     return ("freefireind" in u) or (".ind." in u) or ("clientind" in u) or ("loginind" in u)
