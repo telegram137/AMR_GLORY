@@ -2560,23 +2560,49 @@ def _get_region_from_jwt(jwt_token):
         return 'ID'
 
 
+DEFAULT_CLIENT_URL = 'https://clientbp.ppmainecoonghj.com'
+_REGION_CLIENT_URLS = {
+    'IND': 'https://clientbp.freefireind.in',
+    'BR': 'https://client.us.freefiremobile.com',
+    'US': 'https://client.us.freefiremobile.com',
+    'NA': 'https://client.us.freefiremobile.com',
+    'SAC': 'https://client.us.freefiremobile.com',
+}
+
+
 def _get_region_url(region):
     r = _canonical_region(region)
-    if r == 'IND': return 'https://clientbp.freefireind.in'
-    if r in ('BR', 'US', 'NA', 'SAC'): return 'https://client.us.freefiremobile.com'
-    return 'https://clientbp.ppmainecoonghj.com'
+    return _REGION_CLIENT_URLS.get(r, DEFAULT_CLIENT_URL)
 
 
 def _normalize_server_url(url, region=''):
     r = _canonical_region(region)
+    target = _get_region_url(r)
     u = str(url or '').strip().rstrip('/')
+    if not u:
+        return target
+    ul = u.lower()
     if r == 'IND':
-        if not u or 'client.ind.freefiremobile.com' in u or 'ppmainecoonghj.com' in u:
-            return 'https://clientbp.freefireind.in'
-    elif r in ('BR', 'US', 'NA', 'SAC'):
-        if not u or 'ppmainecoonghj.com' in u:
-            return 'https://client.us.freefiremobile.com'
-    return u or _get_region_url(r)
+        if 'freefireind' in ul or 'client.ind.' in ul or 'ppmainecoonghj.com' in ul or 'ggblueshark.com' in ul or 'freefiremobile.com' in ul:
+            return target
+        return u
+    if r in ('BR', 'US', 'NA', 'SAC'):
+        if any(m in ul for m in (
+            'client.us.freefiremobile.com', 'loginbp.us.freefiremobile.com',
+            'client.ind.freefiremobile.com', 'clientbp.freefireind.in',
+            'loginbp.freefireind.in', 'clientbp.ppmainecoonghj.com',
+            'loginbp.ppmainecoonghj.com', 'clientbp.ggblueshark.com',
+        )):
+            return target
+        return u
+    if any(m in ul for m in (
+        'client.us.freefiremobile.com', 'loginbp.us.freefiremobile.com',
+        'client.ind.freefiremobile.com', 'clientbp.freefireind.in',
+        'loginbp.freefireind.in', 'loginbp.ppmainecoonghj.com',
+        'loginbp.ggblueshark.com',
+    )):
+        return target
+    return u
 
 
 def _create_clan_payload(clan_id):
@@ -2589,7 +2615,7 @@ def _create_clan_payload(clan_id):
 
 async def join_clan(jwt_token, clan_id, region_hint=None, server_url=None, release_version=None):
     try:
-        region = (str(region_hint or '').strip() or _get_region_from_jwt(jwt_token)).upper()
+        region = _canonical_region(str(region_hint or '').strip() or _get_region_from_jwt(jwt_token))
         base_url = _normalize_server_url(server_url or _get_region_url(region), region)
         payload = _create_clan_payload(clan_id)
         if not payload:
@@ -2616,7 +2642,11 @@ async def join_clan(jwt_token, clan_id, region_hint=None, server_url=None, relea
         if r is not None and r.status_code == 200:
             print_success(f'[CLAN] Join request sent for clan {clan_id}')
             return (True, 'HTTP 200')
-        return (False, r.text.strip()[:120] if r is not None else 'no response')
+        _rtext = (r.text.strip()[:120] if r is not None else 'no response')
+        if 'SAME_CLAN_REQUEST' in _rtext.upper() or 'ALREADY_IN' in _rtext.upper():
+            print_success(f'[CLAN] Already in clan {clan_id}')
+            return (True, _rtext)
+        return (False, _rtext)
     except Exception as e:
         print_error(f'[CLAN] Join error: {e}')
         return (False, str(e))

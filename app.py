@@ -100,22 +100,45 @@ REGION_CLIENT_URLS = {
     "NA": "https://client.us.freefiremobile.com",
     "SAC": "https://client.us.freefiremobile.com",
 }
+DEFAULT_CLIENT_URL = "https://clientbp.ppmainecoonghj.com"
+_ALT_REGION_HOST_MARKERS = (
+    "client.us.freefiremobile.com", "loginbp.us.freefiremobile.com",
+    "client.ind.freefiremobile.com", "clientbp.freefireind.in",
+    "loginbp.freefireind.in", "clientbp.ppmainecoonghj.com",
+    "loginbp.ppmainecoonghj.com", "clientbp.ggblueshark.com",
+)
 
 
 def _default_client_url(region: str = "BD") -> str:
-    return REGION_CLIENT_URLS.get(canonical_region(region), "https://clientbp.ppmainecoonghj.com")
+    return REGION_CLIENT_URLS.get(canonical_region(region), DEFAULT_CLIENT_URL)
 
 
 def _normalize_server_url(url: Optional[str], region: str = "BD") -> str:
     reg = canonical_region(region)
+    target = _default_client_url(reg)
     u = str(url or "").strip().rstrip("/")
+    if not u:
+        return target
+    ul = u.lower()
     if reg == "IND":
-        if not u or "client.ind.freefiremobile.com" in u or "ppmainecoonghj.com" in u:
-            return "https://clientbp.freefireind.in"
-    elif reg in ("BR", "US", "NA", "SAC"):
-        if not u or "ppmainecoonghj.com" in u:
-            return "https://client.us.freefiremobile.com"
-    return u or _default_client_url(reg)
+        # IND accounts must always use the IND client endpoint.
+        if "freefireind" in ul or "client.ind." in ul or "ppmainecoonghj.com" in ul or "ggblueshark.com" in ul or "freefiremobile.com" in ul:
+            return target
+        return u
+    if reg in ("BR", "US", "NA", "SAC"):
+        # US/BR/SAC/NA accounts must always use the US client endpoint.
+        if any(m in ul for m in _ALT_REGION_HOST_MARKERS):
+            return target
+        return u
+    # BD and other default regions must never keep a US/IND regional host.
+    if any(m in ul for m in (
+        "client.us.freefiremobile.com", "loginbp.us.freefiremobile.com",
+        "client.ind.freefiremobile.com", "clientbp.freefireind.in",
+        "loginbp.freefireind.in", "loginbp.ppmainecoonghj.com",
+        "loginbp.ggblueshark.com",
+    )):
+        return target
+    return u
 
 
 _sessions: Dict[str, dict] = {}
