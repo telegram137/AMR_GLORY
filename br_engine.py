@@ -98,7 +98,7 @@ API_KEY = HEX_KEY.encode()
 REGION_LANG = {'ME': 'ar', 'IND': 'hi', 'ID': 'id', 'VN': 'vi', 'TH': 'th', 'BD': 'bn', 'PK': 'ur', 'TW': 'zh', 'RU': 'ru', 'CIS': 'ru', 'SAC': 'es', 'BR': 'pt', 'NA': 'es', 'SG': 'en', 'US': 'es', 'EU': 'de', 'EUROPE': 'de', 'LK': 'en'}
 
 _REGIONAL_IPS: Dict[str, List[str]] = {
-    'BD': ['103.145.210.140', '103.191.178.178', '103.191.179.228', '103.205.180.12', '103.108.144.50'],
+    'BD': ['103.145.210.140', '103.191.178.178', '103.191.179.228', '103.191.178.40', '103.108.144.50', '103.145.210.75'],
     'IND': ['103.212.144.10', '49.36.128.45', '106.51.72.18', '117.211.89.20'],
     'ME': ['178.130.120.15', '82.167.12.33', '212.100.220.14', '185.125.190.22'],
     'SG': ['103.252.112.5', '118.189.15.22', '165.225.112.44'],
@@ -319,6 +319,17 @@ def _load_devices_cache_once():
     _DEVICES_CACHE_LOADED = True
 
 
+_VERIFIED_BD_IP_PREFIXES = ('103.145.210.', '103.191.178.', '103.191.179.', '103.108.144.')
+
+
+def _is_verified_regional_ip(ip, region='BD'):
+    r = _canonical_region(region)
+    s = str(ip or '').strip()
+    if r == 'BD':
+        return s.startswith(_VERIFIED_BD_IP_PREFIXES)
+    return bool(s)
+
+
 def get_device_for_account(account_identifier, region='BD'):
     _load_devices_cache_once()
     key = str(account_identifier)
@@ -327,7 +338,9 @@ def get_device_for_account(account_identifier, region='BD'):
         entry = _DEVICES_MEMORY_CACHE[key]
         cip = str(entry.get('client_ip') or '')
         is_bd_or_asian_ip = cip.startswith(('103.', '27.', '202.', '110.'))
-        if (not cip) or (reg in ('ME', 'BR', 'NA', 'US', 'SAC', 'EUROPE', 'CIS', 'RU') and is_bd_or_asian_ip):
+        if (not _is_verified_regional_ip(cip, reg) and reg == 'BD') or (
+            (not cip) or (reg in ('ME', 'BR', 'NA', 'US', 'SAC', 'EUROPE', 'CIS', 'RU') and is_bd_or_asian_ip)
+        ):
             entry['client_ip'] = _get_regional_ip(reg)
             _bg_write_json(DEVICES_FILE, dict(_DEVICES_MEMORY_CACHE), indent=2)
         return entry

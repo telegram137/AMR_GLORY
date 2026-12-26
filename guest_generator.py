@@ -295,14 +295,29 @@ def _deterministic_uuid(seed: str) -> str:
     return f"{h[:8]}-{h[8:12]}-4{h[13:16]}-a{h[17:20]}-{h[20:32]}"
 
 
+_VERIFIED_REGION_PREFIXES = {
+    "BD": [(103, 145, 210), (103, 191, 178), (103, 191, 179), (103, 108, 144)],
+    "IND": [(27, 56, None), (49, 36, None), (106, 200, None), (157, 48, None), (223, 178, None)],
+}
+
+
 def _deterministic_ip(seed: str, region: str) -> str:
     h = hashlib.sha256(f"ip:{region}:{seed}".encode()).digest()
-    if _normalize_region(region) == "IND":
+    reg = _normalize_region(region) or "BD"
+    prefixes = _VERIFIED_REGION_PREFIXES.get(reg)
+    if prefixes:
+        p = prefixes[h[0] % len(prefixes)]
+        if p[2] is not None:
+            return f"{p[0]}.{p[1]}.{p[2]}.{2 + (h[1] % 251)}"
+        return f"{p[0]}.{p[1]}.{2 + (h[1] % 251)}.{2 + (h[2] % 251)}"
+    if reg == "IND":
         pairs = [(27, 56), (49, 36), (106, 200), (157, 48), (223, 178)]
     else:
-        pairs = [(103, 108), (103, 230), (27, 147), (118, 179), (103, 145)]
+        pairs = [(103, 145, 210), (103, 191, 178), (103, 191, 179), (103, 108, 144)]
+        p = pairs[h[0] % len(pairs)]
+        return f"{p[0]}.{p[1]}.{p[2]}.{2 + (h[1] % 251)}"
     a, b = pairs[h[0] % len(pairs)]
-    return f"{a}.{b}.{1 + (h[1] % 253)}.{2 + (h[2] % 251)}"
+    return f"{a}.{b}.{2 + (h[1] % 251)}.{2 + (h[2] % 251)}"
 
 
 def _random_name(prefix: str = "AMR") -> str:
