@@ -1424,17 +1424,21 @@ def _check_majorlogin_ban(proto, raw_bytes: bytes = b'') -> bool:
     return False
 
 
-async def send_majorlogin(data, release_version, server_url):
+async def send_majorlogin(data, release_version, server_url, region=None):
     try:
         url = f'{server_url}MajorLogin' if server_url.endswith('/') else f'{server_url}/MajorLogin'
         from urllib.parse import urlparse as _urlp
         _ml_host = _urlp(url).hostname or 'loginbp.ppmainecoonghj.com'
+        _ml_fwd = _get_regional_ip(region) if region else ''
         r = None
         for rver in _http_rel_candidates(release_version, _ml_host):
             hdrs = headers.copy()
             hdrs['ReleaseVersion'] = rver
             hdrs['X-GA-SV'] = str(int(time.time()))
             hdrs['Host'] = _ml_host
+            if _ml_fwd:
+                hdrs['X-Forwarded-For'] = _ml_fwd
+                hdrs['X-Real-IP'] = _ml_fwd
             r = await client.post(url, headers=hdrs, data=data)
             if r.status_code == 200:
                 _HTTP_REL_OVERRIDE[_ml_host] = rver
@@ -3993,7 +3997,7 @@ async def process_account_uid_pass(uid, password, region_hint=None):
         except Exception:
             lpd = await build_majorlogin_payload(oid, at, pf, eff_cv, dev, region=region_hint, client_version_code=eff_cvc)
         if not lpd: return None
-        mresp = await send_majorlogin(lpd, eff_rel, su)
+        mresp = await send_majorlogin(lpd, eff_rel, su, region=region_hint)
         if mresp == 'BANNED': return 'BANNED'
         if mresp is None: return None
         eff_region = mresp.region or region_hint or 'ID'
@@ -4040,7 +4044,7 @@ async def process_account_token(access_token):
         if not oid: return None
         lpd, lpd_gl = await get_payload(access_token, oid, str(pf), cv, region='ID', uid_hint=oid)
         if not lpd: return None
-        mresp = await send_majorlogin(lpd, rel, su)
+        mresp = await send_majorlogin(lpd, rel, su, region='BD')
         if mresp == 'BANNED' or mresp is None: return mresp
         gl = await send_getlogin(lpd_gl or lpd, mresp.url, mresp.token, rel)
         if gl is None: return None

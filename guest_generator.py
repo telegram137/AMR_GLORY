@@ -1325,6 +1325,11 @@ async def generate_and_activate_one(
                     "X-GA": "v1 1",
                     "X-GA-SV": str(ts_val),
                     "X-Unity-Version": GEN_UVER,
+                    # Region selection is IP-geo based on the login servers.
+                    # Forward the account's regional client IP so cloud hosts
+                    # (e.g. US datacenter) still lock BD/IND accounts correctly.
+                    "X-Forwarded-For": stable_ip,
+                    "X-Real-IP": stable_ip,
                 }
 
             async def _do_major_register() -> Tuple[int, str]:
@@ -1538,6 +1543,8 @@ async def generate_and_activate_one(
             actual_region = _detect_actual_region(jwt_token, raw_srv, final_tree) or reg_upper
             if is_ind and actual_region != "IND":
                 return None, f"Got {actual_region} (Need IND Proxy)"
+            if reg_upper == "BD" and actual_region != "BD":
+                return None, f"Got {actual_region} (Need BD Proxy)"
 
             _WIN_VARIANT[reg_upper] = variant
             _WIN_LOGIN_HOST[reg_upper] = login_base
